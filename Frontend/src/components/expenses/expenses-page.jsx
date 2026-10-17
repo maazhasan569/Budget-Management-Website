@@ -235,7 +235,7 @@ function DeleteExpenseDialog({ expense, open, onOpenChange, onDelete }) {
     setDeleting(true)
     setFormError("")
     try {
-      await onDelete(expense._id, deletionReason)
+      await onDelete(expense._id, { ans1, ans2 })
       onOpenChange(false)
     } catch (error) {
       setFormError(error?.message || FRIENDLY_DELETE_ERROR)
