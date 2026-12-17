@@ -46,49 +46,49 @@
 }
 
 .dark {
-  --background: hsl(240 14% 9%);
-  --foreground: hsl(40 20% 91%);
-  --card: hsl(227 18% 14%);
-  --card-foreground: hsl(40 20% 91%);
-  --popover: hsl(227 18% 14%);
-  --popover-foreground: hsl(40 20% 91%);
-  --primary: hsl(247 85% 75%);
-  --primary-foreground: hsl(240 14% 9%);
-  --secondary: hsl(229 16% 16%);
-  --secondary-foreground: hsl(40 20% 91%);
-  --muted: hsl(229 16% 16%);
-  --muted-foreground: hsl(231 11% 65%);
-  --accent: hsl(229 16% 16%);
-  --accent-foreground: hsl(40 20% 91%);
-  --destructive: hsl(6 74% 68%);
-  --destructive-foreground: hsl(240 14% 9%);
-  --success: hsl(155 45% 53%);
-  --success-foreground: hsl(240 14% 9%);
-  --warning: hsl(40 66% 55%);
-  --warning-foreground: hsl(240 14% 9%);
-  --border: hsl(226 16% 20%);
-  --input: hsl(226 16% 20%);
-  --ring: hsl(247 85% 75%);
+  --background: hsl(240 14% 8%);
+  --foreground: hsl(255 29% 96%);
+  --card: hsl(240 14% 13%);
+  --card-foreground: hsl(255 29% 96%);
+  --popover: hsl(240 15% 17%);
+  --popover-foreground: hsl(255 29% 96%);
+  --primary: hsl(250 84% 74%);
+  --primary-foreground: hsl(240 14% 8%);
+  --secondary: hsl(240 9% 19%);
+  --secondary-foreground: hsl(255 29% 96%);
+  --muted: hsl(240 9% 19%);
+  --muted-foreground: hsl(248 8% 63%);
+  --accent: hsl(240 9% 22%);
+  --accent-foreground: hsl(255 29% 96%);
+  --destructive: hsl(0 84% 60%);
+  --destructive-foreground: hsl(255 29% 96%);
+  --success: hsl(142 71% 45%);
+  --success-foreground: hsl(240 14% 8%);
+  --warning: hsl(38 92% 50%);
+  --warning-foreground: hsl(240 14% 8%);
+  --border: hsl(240 9% 23%);
+  --input: hsl(240 9% 23%);
+  --ring: hsl(250 84% 74%);
 
-  --sidebar: hsl(240 14% 9%);
-  --sidebar-foreground: hsl(40 20% 91%);
-  --sidebar-primary: hsl(247 85% 75%);
-  --sidebar-primary-foreground: hsl(240 14% 9%);
-  --sidebar-accent: hsl(229 16% 16%);
-  --sidebar-accent-foreground: hsl(40 20% 91%);
-  --sidebar-border: hsl(226 16% 20%);
-  --sidebar-ring: hsl(247 85% 75%);
+  --sidebar: hsl(240 14% 10%);
+  --sidebar-foreground: hsl(255 29% 96%);
+  --sidebar-primary: hsl(250 84% 74%);
+  --sidebar-primary-foreground: hsl(240 14% 8%);
+  --sidebar-accent: hsl(240 15% 17%);
+  --sidebar-accent-foreground: hsl(255 29% 96%);
+  --sidebar-border: hsl(240 9% 23%);
+  --sidebar-ring: hsl(250 84% 74%);
 
-  --chart-1: hsl(247 85% 75%);
-  --chart-2: hsl(178 45% 55%);
-  --chart-3: hsl(35 55% 62%);
-  --chart-4: hsl(336 40% 68%);
-  --chart-5: hsl(218 40% 65%);
+  --chart-1: hsl(250 84% 74%);
+  --chart-2: hsl(142 71% 45%);
+  --chart-3: hsl(38 92% 50%);
+  --chart-4: hsl(336 65% 68%);
+  --chart-5: hsl(218 55% 68%);
 }
 
 @theme inline {
-  --font-sans: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: "Plus Jakarta Sans", system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

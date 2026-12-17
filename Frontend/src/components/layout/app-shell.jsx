@@ -56,10 +56,10 @@ function SidebarContent({ onNavigate, onLogout }) {
             to={to}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${
+              `group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md ${
                 isActive
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"
+                  ? "bg-primary text-white shadow-sm hover:bg-primary/90"
+                  : "text-muted-foreground hover:bg-primary/90 hover:text-white"
               }`
             }
           >
@@ -77,10 +77,10 @@ function SidebarContent({ onNavigate, onLogout }) {
             to={to}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${
+              `group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md ${
                 isActive
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"
+                  ? "bg-primary text-white shadow-sm hover:bg-primary/90"
+                  : "text-muted-foreground hover:bg-primary/90 hover:text-white"
               }`
             }
           >

@@ -15,6 +15,7 @@ export function CategoryPieChart({
   centerValue,
   centerCaption,
   valueFormatter,
+  compact = false,
 }) {
   const chartConfig = {
     amount: {
@@ -42,8 +43,8 @@ export function CategoryPieChart({
       <CardContent className="flex justify-center pb-5 pt-2">
         <ChartContainer
           config={chartConfig}
-          style={{ height }}
-          className="mx-auto aspect-square w-full max-w-[270px] shrink-0"
+          style={{ height: compact ? 210 : height, maxWidth: compact ? 220 : 270 }}
+          className="mx-auto aspect-square w-full shrink-0"
         >
           <PieChart margin={{ top: 4, right: 4, bottom: 4, left: 4 }}>
             <ChartTooltip
@@ -78,7 +79,7 @@ export function CategoryPieChart({
                         <tspan
                           x={viewBox.cx}
                           y={viewBox.cy}
-                          className="fill-foreground text-2xl font-bold"
+                          className={`fill-foreground ${compact ? "text-xl" : "text-2xl"} font-bold`}
                         >
                           {centerValue}
                         </tspan>

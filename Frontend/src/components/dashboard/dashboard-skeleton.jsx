@@ -1,40 +1,62 @@
 import { LoadingSkeletonTheme, Skeleton } from "@/components/ui/loading-skeleton-theme"
 
-function SummaryCard({ score = false }) {
+function SummaryCard({ score = false, action = false }) {
   return (
-    <div className="flex min-h-36 items-center justify-between gap-5 rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
-      <div className="min-w-0 flex-1 space-y-3">
+    <div className="flex min-h-36 flex-col gap-5 rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
+      <div className="flex min-w-0 items-center justify-between gap-3">
         <Skeleton height={20} width={score ? 155 : 140} />
-        <Skeleton height={14} width="88%" />
-        <Skeleton height={14} width="62%" />
-      </div>
-      {score ? (
-        <Skeleton circle width={88} height={88} />
-      ) : (
-        <div className="w-1/2 rounded-xl bg-muted/40 p-4">
-          <Skeleton height={30} width="70%" />
-          <Skeleton className="mt-2" height={13} width="56%" />
+        <div className="flex shrink-0 items-center gap-2">
+          {action && <Skeleton height={40} width={40} borderRadius={12} />}
+          <Skeleton height={44} width={44} borderRadius={12} />
         </div>
-      )}
+      </div>
+      <div className={`flex flex-1 items-center ${score ? "justify-center" : "justify-start"}`}>
+        {score ? (
+          <div className="size-28 sm:size-32">
+            <Skeleton circle width="100%" height="100%" />
+          </div>
+        ) : (
+          <Skeleton height={36} width="70%" />
+        )}
+      </div>
     </div>
   )
 }
 
-function ProgressCard() {
+function ProgressCard({ rows, className = "" }) {
   return (
-    <div className="rounded-xl bg-card p-5 ring-1 ring-foreground/10">
+    <div className={`rounded-xl bg-card p-5 ring-1 ring-foreground/10 ${className}`}>
       <Skeleton height={20} width={125} />
       <Skeleton className="mt-2" height={14} width="76%" />
       <div className="mt-6 space-y-5">
-        {Array.from({ length: 3 }, (_, index) => (
-          <div key={index} className="space-y-2">
+        {Array.from({ length: rows }, (_, index) => (
+          <div key={index} className="space-y-2.5">
             <div className="flex items-center justify-between gap-4">
-              <Skeleton height={14} width="48%" />
-              <Skeleton height={14} width={34} />
+              <Skeleton height={22} width={44} />
+              <Skeleton height={14} width="42%" />
             </div>
-            <Skeleton height={8} borderRadius={999} />
+            <Skeleton height={10} borderRadius={999} />
+            <Skeleton height={12} width={92} />
           </div>
         ))}
+      </div>
+    </div>
+  )
+}
+
+function CategoryCard({ className = "" }) {
+  return (
+    <div className={`rounded-xl bg-card p-5 ring-1 ring-foreground/10 ${className}`}>
+      <Skeleton height={20} width={155} />
+      <Skeleton className="mt-2" height={14} width={190} />
+      <div className="mt-5 flex justify-center">
+        <div className="relative size-48">
+          <Skeleton circle width="100%" height="100%" />
+          <div className="absolute inset-10 flex flex-col items-center justify-center gap-2 rounded-full bg-card">
+            <Skeleton height={22} width={55} />
+            <Skeleton height={12} width={68} />
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -53,58 +75,20 @@ export function DashboardSkeleton() {
           <Skeleton height={38} width={112} borderRadius={10} />
         </div>
 
-        <div className="grid gap-4 md:grid-cols-[1.2fr_0.8fr]">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard score />
+          <SummaryCard action />
           <SummaryCard />
+          <SummaryCard action />
         </div>
 
-        <div className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
-          <Skeleton height={21} width={165} />
-          <Skeleton className="mt-5" height={190} borderRadius={12} />
-          <Skeleton className="mt-4" height={14} width={208} />
-        </div>
-
-        <div className="grid gap-4 xl:grid-cols-2">
-          <ProgressCard />
-          <ProgressCard />
-
-          <div className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6 xl:col-span-2">
-            <Skeleton height={21} width={190} />
-            <Skeleton className="mt-2" height={14} width={310} />
-            <div className="mt-6 grid gap-5 md:grid-cols-2">
-              {Array.from({ length: 2 }, (_, column) => (
-                <div key={column} className="space-y-3">
-                  <Skeleton height={15} width={100} />
-                  {Array.from({ length: 2 }, (_, row) => (
-                    <div key={row} className="flex items-center gap-3 rounded-xl border border-border/60 p-3">
-                      <Skeleton circle width={28} height={28} />
-                      <div className="flex-1 space-y-2">
-                        <Skeleton height={14} width="62%" />
-                        <Skeleton height={12} width="38%" />
-                      </div>
-                      <Skeleton height={22} width={55} borderRadius={999} />
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6 xl:col-span-2">
-            <Skeleton height={21} width={205} />
-            <Skeleton className="mt-2" height={14} width={265} />
-            <div className="mt-5 flex flex-col items-center gap-5">
-              <Skeleton circle width={190} height={190} />
-              <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
-                {Array.from({ length: 4 }, (_, index) => (
-                  <div key={index} className="flex items-center gap-2 rounded-lg bg-muted/35 px-3 py-2">
-                    <Skeleton circle width={10} height={10} />
-                    <Skeleton height={14} width={`${48 + index * 7}%`} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+        <div className="grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <CategoryCard className="lg:col-start-1 lg:row-start-1" />
+          <ProgressCard
+            rows={4}
+            className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-stretch xl:col-span-2"
+          />
+          <ProgressCard rows={1} className="lg:col-start-1 lg:row-start-2" />
         </div>
       </div>
     </LoadingSkeletonTheme>

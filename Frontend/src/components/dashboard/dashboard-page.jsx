@@ -96,7 +96,7 @@ function SectionError({ message, onRetry }) {
   )
 }
 
-function HealthScoreCard({ score, hasInputs, hasError }) {
+function HealthScoreCard({ score, hasError }) {
   const roundedScore = Math.round(score)
   const scoreColor =
     roundedScore >= 80 ? "#22C55E"
@@ -104,65 +104,57 @@ function HealthScoreCard({ score, hasInputs, hasError }) {
         : roundedScore >= 40 ? "#F59E0B"
           : roundedScore >= 20 ? "#F97316"
             : "#EF4444"
-  const ringRadius = 36
+  const ringRadius = 53
   const ringCircumference = 2 * Math.PI * ringRadius
   const ringProgress = Math.max(0, Math.min(100, roundedScore)) / 100
 
   return (
-    <Card className="overflow-hidden">
-      <CardContent className="flex h-full flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-7">
-        <div className="max-w-sm">
-          <div className="mb-3 flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <ShieldCheck className="size-5" aria-hidden="true" />
-          </div>
-          <h2 className="font-display text-xl font-semibold">Financial health</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {hasError
-              ? "Your score is temporarily unavailable. Try loading it again."
-              : hasInputs
-                ? "A snapshot based on your spending, goals, and loan progress."
-                : "Your score starts at 100 while you add your first financial details."}
-          </p>
+    <Card className="h-full overflow-hidden">
+      <CardHeader className="flex items-center justify-between gap-3">
+        <CardTitle className="text-sm font-medium text-muted-foreground">
+          Financial health
+        </CardTitle>
+        <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+          <ShieldCheck className="size-5" aria-hidden="true" />
         </div>
+      </CardHeader>
+      <CardContent className="flex flex-1 items-center justify-center">
         {hasError ? (
-          <div className="flex min-w-32 items-center justify-center text-4xl font-semibold text-muted-foreground">—</div>
+          <div className="text-3xl font-semibold text-muted-foreground">—</div>
         ) : (
-          <div className="flex min-w-36 items-center gap-4">
-            <div
-              className="relative grid size-[88px] shrink-0 place-items-center"
-              role="img"
-              aria-label={`Financial health score ${roundedScore} percent`}
+          <div
+            className="relative grid size-28 shrink-0 place-items-center sm:size-32"
+            role="img"
+            aria-label={`Financial health score ${roundedScore} percent`}
+          >
+            <svg
+              className="absolute inset-0 size-full -rotate-90"
+              viewBox="0 0 128 128"
+              aria-hidden="true"
             >
-              <svg
-                className="absolute inset-0 size-full -rotate-90"
-                viewBox="0 0 88 88"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="44"
-                  cy="44"
-                  r={ringRadius}
-                  fill="none"
-                  stroke="var(--muted)"
-                  strokeWidth="8"
-                />
-                <circle
-                  cx="44"
-                  cy="44"
-                  r={ringRadius}
-                  fill="none"
-                  stroke={scoreColor}
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  strokeDasharray={ringCircumference}
-                  strokeDashoffset={ringCircumference * (1 - ringProgress)}
-                />
-              </svg>
-              <div className="relative grid size-[68px] place-items-center rounded-full bg-card text-xl font-semibold tabular-nums">
-                {roundedScore}
-              </div>
+              <circle
+                cx="64"
+                cy="64"
+                r={ringRadius}
+                fill="none"
+                stroke="var(--muted)"
+                strokeWidth="10"
+              />
+              <circle
+                cx="64"
+                cy="64"
+                r={ringRadius}
+                fill="none"
+                stroke={scoreColor}
+                strokeWidth="10"
+                strokeLinecap="round"
+                strokeDasharray={ringCircumference}
+                strokeDashoffset={ringCircumference * (1 - ringProgress)}
+              />
+            </svg>
+            <div className="relative grid size-20 place-items-center rounded-full bg-card text-2xl font-semibold tabular-nums sm:size-24 sm:text-3xl">
+              {roundedScore}%
             </div>
-            <span className="text-sm font-medium text-muted-foreground">out of 100</span>
           </div>
         )}
       </CardContent>
@@ -187,58 +179,63 @@ function AddAmountButton({ onClick }) {
 
 function BudgetCard({ budget, currency, hasError, onRetry, onAdd }) {
   return (
-    <Card>
-      <CardHeader className="flex-row items-start justify-between">
-        <div>
-          <CardTitle className="flex items-center gap-2">
-            <Wallet className="size-4 text-primary" aria-hidden="true" /> Budget left
-          </CardTitle>
-          <CardDescription className="mt-1">Available from your monthly budget</CardDescription>
+    <Card className="h-full">
+      <CardHeader className="flex items-center justify-between gap-3">
+        <CardTitle className="text-sm font-medium text-muted-foreground">
+          Budget left
+        </CardTitle>
+        <div className="flex items-center gap-2">
+          {!hasError && budget != null && <AddAmountButton onClick={onAdd} />}
+          <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Wallet className="size-5" aria-hidden="true" />
+          </div>
         </div>
-        {!hasError && budget != null && <AddAmountButton onClick={onAdd} />}
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-1 items-start justify-start">
         {hasError ? (
-          <SectionError message="Couldn’t load your monthly budget. Please try again." onRetry={onRetry} />
+          <div className="w-full">
+            <SectionError message="Couldn’t load your monthly budget. Please try again." onRetry={onRetry} />
+          </div>
         ) : budget == null ? (
           <EmptyDataState
             icon={CircleDollarSign}
             title="No budget details yet"
-            description="Your remaining budget will appear here once it’s set up."
           />
         ) : (
-          <div className="rounded-xl bg-muted/50 p-5">
-            <p className="font-display text-3xl font-semibold tabular-nums">{formatCurrency(budget, currency)}</p>
-            <p className="mt-1 text-sm text-muted-foreground">remaining this month</p>
-          </div>
+          <p className="text-left font-display text-2xl font-semibold tabular-nums sm:text-3xl">
+            {formatCurrency(budget, currency)}
+          </p>
         )}
       </CardContent>
     </Card>
   )
 }
 
-function FinancialMetricCard({ title, description, value, icon: Icon, currency, hasError, onRetry, onAdd }) {
+function FinancialMetricCard({ title, value, icon: Icon, currency, hasError, onRetry, onAdd }) {
   return (
-    <Card>
-      <CardHeader className="flex-row items-start justify-between gap-3">
-        <div className="min-w-0">
-          <CardTitle className="flex items-center gap-2">
-            <Icon className="size-4 text-primary" aria-hidden="true" />
-            {title}
-          </CardTitle>
-          <CardDescription>{description}</CardDescription>
+    <Card className="h-full">
+      <CardHeader className="flex items-center justify-between gap-3">
+        <CardTitle className="min-w-0 text-sm font-medium text-muted-foreground">
+          {title}
+        </CardTitle>
+        <div className="flex shrink-0 items-center gap-2">
+          {!hasError && value != null && onAdd && <AddAmountButton onClick={onAdd} />}
+          <div className="grid size-12 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Icon className="size-5" aria-hidden="true" />
+          </div>
         </div>
-        {!hasError && value != null && onAdd && <AddAmountButton onClick={onAdd} />}
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-1 items-start justify-start">
         {hasError ? (
-          <SectionError message={`Couldn’t load your ${title.toLowerCase()}. Please try again.`} onRetry={onRetry} />
+          <div className="w-full">
+            <SectionError message={`Couldn’t load your ${title.toLowerCase()}. Please try again.`} onRetry={onRetry} />
+          </div>
         ) : value == null ? (
-          <p className="rounded-xl bg-muted/50 p-5 text-sm text-muted-foreground">
+          <p className="text-left text-sm text-muted-foreground">
             No {title.toLowerCase()} details available.
           </p>
         ) : (
-          <p className="rounded-xl bg-muted/50 p-5 font-display text-3xl font-semibold tabular-nums">
+          <p className="break-words text-left font-display text-2xl font-semibold tabular-nums sm:text-3xl">
             {formatCurrency(value, currency)}
           </p>
         )}
@@ -278,23 +275,30 @@ function ProgressList({ items, type }) {
         const rawProgress = Number(isGoal ? item.progressPercentage : item.progressPercent)
         const progress = Number.isFinite(rawProgress) ? Math.max(0, Math.min(rawProgress, 100)) : 0
         return (
-          <div key={item._id} className="space-y-2.5">
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
+          <div key={item._id} className="space-y-2">
+            <div className="flex items-center justify-between gap-4">
+              <span className="shrink-0 text-xl font-semibold tabular-nums sm:text-2xl">
+                {Math.round(progress)}<span className="text-sm font-medium text-muted-foreground">%</span>
+              </span>
+              <div className="flex min-w-0 items-center gap-2">
                 <Link
-                  className="truncate font-medium hover:text-primary hover:underline"
+                  className="truncate text-right font-medium hover:text-primary hover:underline"
                   to={item._id ? `${actionTo}/${encodeURIComponent(item._id)}` : actionTo}
                   aria-label={`View ${name || (isGoal ? "savings goal" : "loan")}`}
                 >
                   {name || (isGoal ? "Savings goal" : "Loan")}
                 </Link>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {formatNumber(current)} of {formatNumber(target)}
-                </p>
+                <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
               </div>
-              <span className="shrink-0 text-sm font-semibold tabular-nums">{Math.round(progress)}%</span>
             </div>
-            <Progress value={progress} aria-label={`${name || (isGoal ? "Goal" : "Loan")} progress`} />
+            <Progress
+              value={progress}
+              aria-label={`${name || (isGoal ? "Goal" : "Loan")} progress`}
+              className="[&_[data-slot=progress-track]]:h-2.5 [&_[data-slot=progress-track]]:rounded-full [&_[data-slot=progress-indicator]]:rounded-full"
+            />
+            <p className="text-xs text-muted-foreground">
+              {formatNumber(current)} of {formatNumber(target)}
+            </p>
           </div>
         )
       })}
@@ -307,6 +311,8 @@ function AlertsCard({ alerts, flagged, alertsError, flaggedError, onRetry }) {
     ...(flagged?.flaggedGoals ?? []).map((item) => ({ ...item, type: "goal" })),
     ...(flagged?.flaggedLoans ?? []).map((item) => ({ ...item, type: "loan" })),
   ]
+  const hasUpcoming = alerts.length > 0 || alertsError
+  const hasFlaggedItems = flaggedItems.length > 0 || flaggedError
 
   return (
     <Card>
@@ -316,77 +322,67 @@ function AlertsCard({ alerts, flagged, alertsError, flaggedError, onRetry }) {
         </CardTitle>
         <CardDescription>Upcoming contributions and items that may need attention</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-5 lg:grid-cols-2">
-        <section aria-label="Upcoming due dates">
-          <h3 className="mb-3 text-sm font-semibold">Coming up</h3>
-          {alertsError ? (
-            <SectionError message="Couldn’t load due-date alerts. Please try again." onRetry={onRetry} />
-          ) : alerts.length === 0 ? (
-            <EmptyDataState
-              icon={CalendarClock}
-              title="Nothing due soon"
-              description="Upcoming manual goal and loan contributions will appear here."
-              className="min-h-[160px]"
-            />
-          ) : (
-            <div className="space-y-2">
-              {alerts.map((alert, index) => {
-                const item = alert.item ?? alert
-                const days = Number(alert.daysUntilDue)
-                const overdue = days < 0
-                const itemName = alert.type === "goal" ? item.goalName : item.loanName
-                return (
-                  <div key={item._id ?? `${alert.type}-${index}`} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      {overdue ? (
-                        <AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />
-                      ) : (
-                        <CalendarClock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      )}
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{itemName || (alert.type === "goal" ? "Goal contribution" : "Loan payment")}</p>
-                        <p className="text-xs capitalize text-muted-foreground">{alert.type}</p>
+      <CardContent className={`grid gap-5 ${hasUpcoming && hasFlaggedItems ? "lg:grid-cols-2" : ""}`}>
+        {hasUpcoming && (
+          <section aria-label="Upcoming due dates">
+            <h3 className="mb-3 text-sm font-semibold">Coming up</h3>
+            {alertsError ? (
+              <SectionError message="Couldn’t load due-date alerts. Please try again." onRetry={onRetry} />
+            ) : (
+              <div className="space-y-2">
+                {alerts.map((alert, index) => {
+                  const item = alert.item ?? alert
+                  const days = Number(alert.daysUntilDue)
+                  const overdue = days < 0
+                  const itemName = alert.type === "goal" ? item.goalName : item.loanName
+                  return (
+                    <div key={item._id ?? `${alert.type}-${index}`} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        {overdue ? (
+                          <AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />
+                        ) : (
+                          <CalendarClock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        )}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium">{itemName || (alert.type === "goal" ? "Goal contribution" : "Loan payment")}</p>
+                          <p className="text-xs capitalize text-muted-foreground">{alert.type}</p>
+                        </div>
                       </div>
+                      <Badge variant={overdue || days <= 3 ? "destructive" : "secondary"}>
+                        {overdue ? `Overdue ${Math.abs(days)}d` : `Due in ${days}d`}
+                      </Badge>
                     </div>
-                    <Badge variant={overdue || days <= 3 ? "destructive" : "secondary"}>
-                      {overdue ? `Overdue ${Math.abs(days)}d` : `Due in ${days}d`}
-                    </Badge>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </section>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+        )}
 
-        <section aria-label="Flagged items">
-          <h3 className="mb-3 text-sm font-semibold">Needs attention</h3>
-          {flaggedError ? (
-            <SectionError message="Couldn’t load flagged items. Please try again." onRetry={onRetry} />
-          ) : flaggedItems.length === 0 ? (
-            <EmptyDataState
-              icon={ShieldCheck}
-              title="All clear for now"
-              description="Goals and loans needing attention will show up here."
-              className="min-h-[160px]"
-            />
-          ) : (
-            <div className="space-y-2">
-              {flaggedItems.map((item) => {
-                const isGoal = item.type === "goal"
-                const itemName = isGoal ? item.goalName : item.loanName
-                return (
-                  <div key={item._id} className="flex items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning/5 p-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <Flag className="size-4 shrink-0 text-warning" aria-hidden="true" />
-                      <p className="truncate text-sm font-medium">{itemName || (isGoal ? "Savings goal" : "Loan")}</p>
+        {hasFlaggedItems && (
+          <section aria-label="Flagged items">
+            <h3 className="mb-3 text-sm font-semibold">Needs attention</h3>
+            {flaggedError ? (
+              <SectionError message="Couldn’t load flagged items. Please try again." onRetry={onRetry} />
+            ) : (
+              <div className="space-y-2">
+                {flaggedItems.map((item) => {
+                  const isGoal = item.type === "goal"
+                  const itemName = isGoal ? item.goalName : item.loanName
+                  return (
+                    <div key={item._id} className="flex items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning/5 p-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Flag className="size-4 shrink-0 text-warning" aria-hidden="true" />
+                        <p className="truncate text-sm font-medium">{itemName || (isGoal ? "Savings goal" : "Loan")}</p>
+                      </div>
+                      <Badge variant="outline" className="shrink-0 border-warning/40 text-warning">{item.status}</Badge>
                     </div>
-                    <Badge variant="outline" className="shrink-0 border-warning/40 text-warning">{item.status}</Badge>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </section>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+        )}
       </CardContent>
     </Card>
   )
@@ -505,16 +501,15 @@ export function DashboardPage() {
   }))
   const categoryShare = categoryData.reduce((total, item) => total + item.amount, 0)
   const change = spendingChange(dashboard.spending.data)
+  const hasDashboardAlerts =
+    dashboard.alerts.length > 0 ||
+    dashboard.flagged.flaggedGoals.length > 0 ||
+    dashboard.flagged.flaggedLoans.length > 0
+
   return (
     <div className="mx-auto max-w-7xl space-y-7">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-2 text-sm font-medium text-primary">
-            {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
-          </p>
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Your financial overview</h1>
-          <p className="mt-2 text-muted-foreground">A calm, clear look at your money and what’s next.</p>
-        </div>
+      <header>
+        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Overview</h1>
       </header>
 
       {refreshFailed && (
@@ -524,18 +519,13 @@ export function DashboardPage() {
         </div>
       )}
 
-      <div>
+      <div className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <HealthScoreCard
           score={dashboard.score}
-          hasInputs={dashboard.hasScoreInputs}
           hasError={dashboard.errors.score}
         />
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <FinancialMetricCard
           title="Net income"
-          description="Monthly income after your budget allocation"
           value={dashboard.netIncome}
           icon={ArrowUpRight}
           currency={currency}
@@ -545,7 +535,6 @@ export function DashboardPage() {
         />
         <FinancialMetricCard
           title="Bank balance"
-          description="Your current available balance"
           value={dashboard.bankBalance}
           icon={Wallet}
           currency={currency}
@@ -585,36 +574,37 @@ export function DashboardPage() {
         )}
       </div>
 
-      <div>
-        {dashboard.errors.categories ? (
-          <Card>
-            <CardHeader><CardTitle>Spending by category</CardTitle></CardHeader>
-            <CardContent><SectionError message="Couldn’t load spending categories. Please try again." onRetry={retry} /></CardContent>
-          </Card>
-        ) : categoryData.length ? (
-          <CategoryPieChart
-            data={categoryData}
-            title="Spending by category"
-            description="Share of your recorded expenses"
-            centerValue={`${categoryShare.toLocaleString(undefined, { maximumFractionDigits: 2 })}%`}
-            centerCaption="of expenses"
-            valueFormatter={(value) =>
-              `${Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 })}%`
-            }
-          />
-        ) : (
-          <ChartEmptyCard
-            title="Spending by category"
-            description={{ title: "No categories to show", body: "Add expenses to see how they’re split by category." }}
-            icon={ArrowDownRight}
-            actionLabel="Add an expense"
-            actionTo="/expenses"
-          />
-        )}
-      </div>
+      <div className="grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        <div className="lg:col-start-1 lg:row-start-1">
+          {dashboard.errors.categories ? (
+            <Card>
+              <CardHeader><CardTitle>Spending by category</CardTitle></CardHeader>
+              <CardContent><SectionError message="Couldn’t load spending categories. Please try again." onRetry={retry} /></CardContent>
+            </Card>
+          ) : categoryData.length ? (
+            <CategoryPieChart
+              data={categoryData}
+              title="Spending by category"
+              description="Share of your recorded expenses"
+              centerValue={`${categoryShare.toLocaleString(undefined, { maximumFractionDigits: 2 })}%`}
+              centerCaption="of expenses"
+              valueFormatter={(value) =>
+                `${Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 })}%`
+              }
+              compact
+            />
+          ) : (
+            <ChartEmptyCard
+              title="Spending by category"
+              description={{ title: "No categories to show", body: "Add expenses to see how they’re split by category." }}
+              icon={ArrowDownRight}
+              actionLabel="Add an expense"
+              actionTo="/expenses"
+            />
+          )}
+        </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Card>
+        <Card className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-stretch xl:col-span-2">
           <CardHeader>
             <CardTitle>Goals</CardTitle>
             <CardDescription>Progress toward the things you’re saving for</CardDescription>
@@ -628,7 +618,7 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="lg:col-start-1 lg:row-start-2">
           <CardHeader>
             <CardTitle>Loans</CardTitle>
             <CardDescription>Keep your repayment progress in view</CardDescription>
@@ -642,16 +632,17 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        <div className="xl:col-span-2">
-          <AlertsCard
-            alerts={dashboard.alerts}
-            flagged={dashboard.flagged}
-            alertsError={dashboard.errors.alerts}
-            flaggedError={dashboard.errors.flagged}
-            onRetry={retry}
-          />
-        </div>
-
+        {hasDashboardAlerts && (
+          <div className="lg:col-span-2 xl:col-span-3">
+            <AlertsCard
+              alerts={dashboard.alerts}
+              flagged={dashboard.flagged}
+              alertsError={dashboard.errors.alerts}
+              flaggedError={dashboard.errors.flagged}
+              onRetry={retry}
+            />
+          </div>
+        )}
       </div>
 
       <Dialog
