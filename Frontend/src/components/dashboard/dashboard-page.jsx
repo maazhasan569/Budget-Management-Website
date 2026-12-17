@@ -98,6 +98,16 @@ function SectionError({ message, onRetry }) {
 
 function HealthScoreCard({ score, hasInputs, hasError }) {
   const roundedScore = Math.round(score)
+  const scoreColor =
+    roundedScore >= 80 ? "#22C55E"
+      : roundedScore >= 60 ? "#84CC16"
+        : roundedScore >= 40 ? "#F59E0B"
+          : roundedScore >= 20 ? "#F97316"
+            : "#EF4444"
+  const ringRadius = 36
+  const ringCircumference = 2 * Math.PI * ringRadius
+  const ringProgress = Math.max(0, Math.min(100, roundedScore)) / 100
+
   return (
     <Card className="overflow-hidden">
       <CardContent className="flex h-full flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-7">
@@ -119,12 +129,36 @@ function HealthScoreCard({ score, hasInputs, hasError }) {
         ) : (
           <div className="flex min-w-36 items-center gap-4">
             <div
-              className="grid size-[88px] shrink-0 place-items-center rounded-full"
-              style={{ background: `conic-gradient(var(--primary) ${roundedScore}%, var(--muted) ${roundedScore}% 100%)` }}
+              className="relative grid size-[88px] shrink-0 place-items-center"
               role="img"
               aria-label={`Financial health score ${roundedScore} percent`}
             >
-              <div className="grid size-[68px] place-items-center rounded-full bg-card text-xl font-semibold tabular-nums">
+              <svg
+                className="absolute inset-0 size-full -rotate-90"
+                viewBox="0 0 88 88"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="44"
+                  cy="44"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="var(--muted)"
+                  strokeWidth="8"
+                />
+                <circle
+                  cx="44"
+                  cy="44"
+                  r={ringRadius}
+                  fill="none"
+                  stroke={scoreColor}
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringCircumference * (1 - ringProgress)}
+                />
+              </svg>
+              <div className="relative grid size-[68px] place-items-center rounded-full bg-card text-xl font-semibold tabular-nums">
                 {roundedScore}
               </div>
             </div>
