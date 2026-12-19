@@ -4,19 +4,19 @@ import asyncHandler from "../../utils/asyncHandler.js";
 import { paginate } from "../../utils/pagination.js";
 import { GoalService } from "../../service/goal.service.js";
 import ApiError from "../../utils/ApiError.js";
-
+import { sortDoc } from "../../utils/sortDoc.js";
 
 
 
 
 const createGoal = asyncHandler(async (req, res) => {
-    const { name, targetAmount,  type, duration, category , autoDeduction } = req.body
+    const { name, targetAmount, type, duration, category, autoDeduction } = req.body
     const userId = req.user._id
     const goal = new GoalService(userId, {
         name,
         targetAmount,
         autoDeduction,
-        frequency : type,
+        frequency: type,
         duration,
         category,
     })
@@ -31,7 +31,7 @@ const createGoal = asyncHandler(async (req, res) => {
 const getGoalById = asyncHandler(async (req, res) => {
     const { goalId } = req.params
     const userId = req.user._id
-    const getGoal = await Goal.findOne({ _id : goalId, userId })
+    const getGoal = await Goal.findOne({ _id: goalId, userId })
     res.status(200)
         .json(
             new ApiResponse(200, getGoal ? "Goal fetched" : "Goal not found by Id", getGoal)
@@ -54,6 +54,11 @@ const getAllGoals = asyncHandler(async (req, res) => {
     if (!goalsData.fetchedDoc.length) {
         throw new ApiError(404, "Goals not found")
     }
+
+   goalsData.fetchedDoc =  sortDoc(goalsData.fetchedDoc , "in_progress" , "unAchieved")
+   console.log(goalsData.fetchedDoc)
+
+
     return res.status(200)
         .json(
             new ApiResponse(200, "fetched All goals", goalsData)
@@ -83,12 +88,12 @@ const getGoalsByCategory = asyncHandler(async (req, res) => {
 })
 
 const editGoal = asyncHandler(async (req, res) => {
-    const { name, targetAmount, type, duration, category , autoDeduction} = req.body
+    const { name, targetAmount, type, duration, category, autoDeduction } = req.body
     const { goalId } = req.params
     const goal = new GoalService(req.user._id, {
         name,
         targetAmount,
-        frequency : type,
+        frequency: type,
         duration,
         category,
         autoDeduction
@@ -111,7 +116,7 @@ const delGoal = asyncHandler(async (req, res) => {
     const del = await goal.deleteGoal(goalId)
 
     if (!del) {
-       throw new ApiError(404 , "Goal not found")
+        throw new ApiError(404, "Goal not found")
     }
 
     return res.status(200)
@@ -135,7 +140,7 @@ const autoDeductAmt = asyncHandler(async (req, res) => {
 const manualDeduction = asyncHandler(async (req, res) => {
 
     const { goalId } = req.params
-    
+
     const { amount } = req.body
     const userId = req.user._id
 
@@ -153,23 +158,23 @@ const totalGoalsAmtPaid = asyncHandler(async (req, res) => {
     const goal = new GoalService(userId)
     const amtPaidData = await goal.AmtPaid()
     return res.status(200)
-    .json(
-        new ApiResponse(200 , "fetched money spend on goals" , amtPaidData)
-    )
+        .json(
+            new ApiResponse(200, "fetched money spend on goals", amtPaidData)
+        )
 })
-const totalGoalsAmtRemaining = asyncHandler(async(req,res) => {
+const totalGoalsAmtRemaining = asyncHandler(async (req, res) => {
 
     const userId = req.user._id
 
     const goal = new GoalService(userId)
     const goalsDueAmt = await goal.AmtRemaining()
     return res.status(200)
-    .json(
-        new ApiResponse(200 , "fetched money due on goals" , goalsDueAmt)
-    )
+        .json(
+            new ApiResponse(200, "fetched money due on goals", goalsDueAmt)
+        )
 })
 
-export  {
+export {
     createGoal,
     getAllGoals,
     getGoalById,

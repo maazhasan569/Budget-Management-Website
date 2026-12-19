@@ -55,6 +55,26 @@ function formatNumber(value) {
   })
 }
 
+function getGoalLoanPath(type, id) {
+  const basePath = type === "goal" ? "/goals" : "/loans"
+  return id ? `${basePath}/${encodeURIComponent(id)}` : basePath
+}
+
+function formatFlagStatus(status) {
+  const normalized = String(status ?? "")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .toLowerCase()
+
+  if (normalized === "un achieved") return "Not achieved"
+  if (normalized === "no funds") return "Insufficient funds"
+  if (normalized === "overdue") return "Overdue"
+  if (!normalized) return "Flagged"
+
+  return normalized.replace(/\b\w/g, (letter) => letter.toUpperCase())
+}
+
 function formatTrendLabel(label, granularity) {
   if (granularity === "day") {
     const date = new Date(`${label}T00:00:00`)
@@ -283,7 +303,7 @@ function ProgressList({ items, type }) {
               <div className="flex min-w-0 items-center gap-2">
                 <Link
                   className="truncate text-right font-medium hover:text-primary hover:underline"
-                  to={item._id ? `${actionTo}/${encodeURIComponent(item._id)}` : actionTo}
+                  to={getGoalLoanPath(type, item._id)}
                   aria-label={`View ${name || (isGoal ? "savings goal" : "loan")}`}
                 >
                   {name || (isGoal ? "Savings goal" : "Loan")}
@@ -334,7 +354,10 @@ function AlertsCard({ alerts, flagged, alertsError, flaggedError, onRetry }) {
                   const item = alert.item ?? alert
                   const days = Number(alert.daysUntilDue)
                   const overdue = days < 0
-                  const itemName = alert.type === "goal" ? item.goalName : item.loanName
+                  const isGoal = alert.type === "goal"
+                  const itemType = isGoal ? "Goal" : "Loan"
+                  const itemName = isGoal ? item.goalName : item.loanName
+                  const itemLabel = itemName || (isGoal ? "Goal contribution" : "Loan payment")
                   return (
                     <div key={item._id ?? `${alert.type}-${index}`} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
                       <div className="flex min-w-0 items-center gap-3">
@@ -344,8 +367,14 @@ function AlertsCard({ alerts, flagged, alertsError, flaggedError, onRetry }) {
                           <CalendarClock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                         )}
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium">{itemName || (alert.type === "goal" ? "Goal contribution" : "Loan payment")}</p>
-                          <p className="text-xs capitalize text-muted-foreground">{alert.type}</p>
+                          <Link
+                            className="block truncate text-sm font-medium hover:text-primary hover:underline"
+                            to={getGoalLoanPath(alert.type, item._id)}
+                            aria-label={`View ${itemType.toLowerCase()} ${itemLabel}`}
+                          >
+                            {itemLabel}
+                          </Link>
+                          <p className="text-xs text-muted-foreground">{itemType}</p>
                         </div>
                       </div>
                       <Badge variant={overdue || days <= 3 ? "destructive" : "secondary"}>
@@ -368,14 +397,27 @@ function AlertsCard({ alerts, flagged, alertsError, flaggedError, onRetry }) {
               <div className="space-y-2">
                 {flaggedItems.map((item) => {
                   const isGoal = item.type === "goal"
+                  const itemType = isGoal ? "Goal" : "Loan"
                   const itemName = isGoal ? item.goalName : item.loanName
+                  const itemLabel = itemName || (isGoal ? "Savings goal" : "Loan")
                   return (
                     <div key={item._id} className="flex items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning/5 p-3">
                       <div className="flex min-w-0 items-center gap-3">
                         <Flag className="size-4 shrink-0 text-warning" aria-hidden="true" />
-                        <p className="truncate text-sm font-medium">{itemName || (isGoal ? "Savings goal" : "Loan")}</p>
+                        <div className="min-w-0">
+                          <Link
+                            className="block truncate text-sm font-medium hover:text-primary hover:underline"
+                            to={getGoalLoanPath(item.type, item._id)}
+                            aria-label={`View ${itemType.toLowerCase()} ${itemLabel}`}
+                          >
+                            {itemLabel}
+                          </Link>
+                          <p className="text-xs text-muted-foreground">{itemType} · Flagged</p>
+                        </div>
                       </div>
-                      <Badge variant="outline" className="shrink-0 border-warning/40 text-warning">{item.status}</Badge>
+                      <Badge variant="outline" className="shrink-0 border-warning/40 text-warning">
+                        {formatFlagStatus(item.status)}
+                      </Badge>
                     </div>
                   )
                 })}
