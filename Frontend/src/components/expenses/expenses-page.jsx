@@ -34,6 +34,7 @@ import {
 import { EmptyDataState } from "@/components/dashboard/empty-data-state"
 import { AddRecordButton } from "@/components/ui/add-record-button"
 import { ExpensesSkeleton } from "@/components/expenses/expenses-skeleton"
+import { SuccessToast, useSuccessToast } from "@/components/ui/success-toast"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -394,6 +395,7 @@ export function ExpensesPage() {
   const [editingExpense, setEditingExpense] = useState(null)
   const [deletingExpense, setDeletingExpense] = useState(null)
   const hasLoadedRef = useRef(Boolean(initialExpenses))
+  const { toast, showToast } = useSuccessToast()
 
   useEffect(() => {
     let active = true
@@ -450,7 +452,8 @@ export function ExpensesPage() {
   )
 
   async function saveExpense(values) {
-    if (editingExpense) {
+    const isEditing = Boolean(editingExpense)
+    if (isEditing) {
       await updateExpense(editingExpense._id, values)
     } else {
       await createExpense(values)
@@ -458,10 +461,12 @@ export function ExpensesPage() {
     }
     setEditingExpense(null)
     setReloadKey((key) => key + 1)
+    showToast(isEditing ? "Expense updated." : "Expense added.")
   }
 
   async function removeExpense(expenseId, answers) {
     await deleteExpense(expenseId, answers)
+    showToast("Expense deleted.")
     if (expenses.length === 1 && page > 1) setPage((current) => current - 1)
     else setReloadKey((key) => key + 1)
   }
@@ -498,6 +503,7 @@ export function ExpensesPage() {
             onSave={saveExpense}
           />
         )}
+        <SuccessToast toast={toast} />
       </div>
     )
   }
@@ -657,6 +663,7 @@ export function ExpensesPage() {
           onDelete={removeExpense}
         />
       )}
+      <SuccessToast toast={toast} />
     </div>
   )
 }

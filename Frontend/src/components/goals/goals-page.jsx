@@ -29,6 +29,7 @@ import {
 } from "@/api/goals/goals"
 import { EmptyDataState } from "@/components/dashboard/empty-data-state"
 import { AddRecordButton } from "@/components/ui/add-record-button"
+import { SuccessToast, useSuccessToast } from "@/components/ui/success-toast"
 import {
   DeleteGoalDialog,
   GoalContributionDialog,
@@ -290,6 +291,7 @@ export function GoalsPage() {
   const [loadError, setLoadError] = useState(false)
   const [listError, setListError] = useState(false)
   const [schedulerNotice, setSchedulerNotice] = useState("")
+  const { toast, showToast } = useSuccessToast()
   const hasLoadedRef = useRef(false)
   const currency = getSelectedCurrency()
   const [sortBy, sortType] = sort.split(":")
@@ -356,11 +358,14 @@ export function GoalsPage() {
   }
 
   async function saveGoal(values) {
-    if (editingGoalId) await updateGoal(editingGoalId, values)
+    let result
+    if (editingGoalId) result = await updateGoal(editingGoalId, values)
     else {
-      await createGoal(values)
+      result = await createGoal(values)
       setPage(1)
     }
+    const status = result?.updatedGoal?.status ?? result?.status
+    if (String(status ?? "").toLowerCase() === "achieved") showToast("Goal achieved.")
     setEditingGoal(null)
     await syncSchedulerAfterMutation()
     refresh()
@@ -368,7 +373,9 @@ export function GoalsPage() {
 
   async function recordContribution(amount) {
     if (!contributingGoalId) return
-    await makeGoalContribution(contributingGoalId, amount)
+    const result = await makeGoalContribution(contributingGoalId, amount)
+    const status = result?.updatedGoal?.status ?? result?.status
+    if (String(status ?? "").toLowerCase() === "achieved") showToast("Goal achieved.")
     await syncSchedulerAfterMutation()
     setContributingGoal(null)
     refresh()
@@ -537,6 +544,7 @@ export function GoalsPage() {
           onDelete={removeGoal}
         />
       )}
+      <SuccessToast toast={toast} />
     </div>
   )
 }

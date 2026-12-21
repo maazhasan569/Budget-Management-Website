@@ -22,6 +22,7 @@ import {
 import { completeTask, createTask, deleteTask, deleteTaskAttachment, getTaskCategories, getTasks, updateTask } from "@/api/tasks/tasks"
 import { EmptyDataState } from "@/components/dashboard/empty-data-state"
 import { AddRecordButton } from "@/components/ui/add-record-button"
+import { SuccessToast, useSuccessToast } from "@/components/ui/success-toast"
 import {
   Attachment,
   AttachmentAction,
@@ -671,6 +672,7 @@ export function FinancialTasksPage() {
   const [deletingAttachmentTask, setDeletingAttachmentTask] = useState(null)
   const [busyTaskId, setBusyTaskId] = useState(null)
   const [actionError, setActionError] = useState("")
+  const { toast, showToast } = useSuccessToast()
   const categoryOptions = useMemo(() => {
     const categoriesByKey = new Map()
     for (const item of [...categories, ...tasks.map((task) => task.category)]) {
@@ -743,7 +745,10 @@ export function FinancialTasksPage() {
     setBusyTaskId(task._id)
     setActionError("")
     try {
-      await completeTask(task._id)
+      const result = await completeTask(task._id)
+      if (String(result?.status ?? "").toLowerCase() === "completed") {
+        showToast("Task completed.")
+      }
       setReloadKey((key) => key + 1)
     } catch (error) {
       setActionError(error.message)
@@ -931,6 +936,7 @@ export function FinancialTasksPage() {
           onConfirm={handleDeleteAttachment}
         />
       )}
+      <SuccessToast toast={toast} />
     </div>
   )
 }

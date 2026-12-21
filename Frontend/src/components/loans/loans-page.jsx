@@ -27,6 +27,7 @@ import {
 } from "@/api/loans/loans"
 import { EmptyDataState } from "@/components/dashboard/empty-data-state"
 import { AddRecordButton } from "@/components/ui/add-record-button"
+import { SuccessToast, useSuccessToast } from "@/components/ui/success-toast"
 import {
   DeleteLoanDialog,
   LoanFormDialog,
@@ -280,6 +281,7 @@ export function LoansPage() {
   const [refreshing, setRefreshing] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [listError, setListError] = useState(false)
+  const { toast, showToast } = useSuccessToast()
   const hasLoadedRef = useRef(false)
   const currency = getSelectedCurrency()
   const [sortBy, sortType] = sort.split(":")
@@ -340,17 +342,22 @@ export function LoansPage() {
   }
 
   async function saveLoan(values) {
-    if (editingLoan) await updateLoan(editingLoan._id, values)
+    let result
+    if (editingLoan) result = await updateLoan(editingLoan._id, values)
     else {
-      await createLoan(values)
+      result = await createLoan(values)
       setPage(1)
     }
+    const status = result?.updatedLoan?.status ?? result?.status
+    if (String(status ?? "").toLowerCase() === "completed") showToast("Loan paid off.")
     setEditingLoan(null)
     refresh()
   }
 
   async function recordPayment(amount) {
-    await makeLoanPayment(payingLoan._id, amount)
+    const result = await makeLoanPayment(payingLoan._id, amount)
+    const status = result?.updatedLoan?.status ?? result?.status
+    if (String(status ?? "").toLowerCase() === "completed") showToast("Loan paid off.")
     if (loans.length === 1 && page > 1) setPage((current) => current - 1)
     else refresh()
     setPayingLoan(null)
@@ -516,6 +523,7 @@ export function LoansPage() {
           onDelete={removeLoan}
         />
       )}
+      <SuccessToast toast={toast} />
     </div>
   )
 }

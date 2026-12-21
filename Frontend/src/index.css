@@ -162,6 +162,15 @@
   border-width: 1px;
 }
 
+.status-badge-progress,
+.status-badge-completed,
+.status-badge-overdue,
+.status-badge-pending,
+.status-badge-hold,
+.status-badge-deleted {
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+}
+
 .status-badge-progress {
   border-color: color-mix(in srgb, var(--status-progress-text) 24%, transparent);
   background-color: var(--status-progress-bg);
@@ -249,9 +258,77 @@ html {
 .site-page-enter {
   animation: site-page-enter 280ms ease-out both;
 }
+@keyframes finch-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.finch-toast-enter {
+  animation: finch-toast-enter 260ms ease-out both;
+}
+@keyframes finch-toast-exit {
+  to {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+.finch-toast-exit {
+  animation: finch-toast-exit 180ms ease-in both;
+}
+@keyframes finch-success-check {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.finch-success-check {
+  animation: finch-success-check 300ms ease-out both;
+}
+@keyframes finch-toast-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes finch-toast-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes finch-success-check-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .site-page-enter {
     animation: none;
+  }
+
+  .finch-toast-enter {
+    animation: finch-toast-fade-in 260ms ease-out both;
+  }
+
+  .finch-toast-exit {
+    animation: finch-toast-fade-out 180ms ease-in both;
+  }
+
+  .finch-success-check {
+    animation: finch-success-check-fade 300ms ease-out both;
+  }
+
+  .status-badge-progress,
+  .status-badge-completed,
+  .status-badge-overdue,
+  .status-badge-pending,
+  .status-badge-hold,
+  .status-badge-deleted {
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
   }
 }
 @keyframes finch-logo-pulse {
