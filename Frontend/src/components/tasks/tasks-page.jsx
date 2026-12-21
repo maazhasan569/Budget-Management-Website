@@ -528,7 +528,7 @@ function TaskCard({ task, onEdit, onComplete, onDelete, onDeleteAttachment, busy
   const hasImage = task.document && fileIsImage(task.document)
 
   return (
-    <article className="flex h-full min-h-[184px] flex-col gap-4 rounded-xl border border-[#30303B] bg-[#1B1B24] p-4 transition-colors hover:bg-[#292936] focus-within:bg-[#292936] sm:flex-row sm:items-start sm:p-5">
+    <article className="flex min-w-0 flex-col gap-3 rounded-xl border border-[#30303B] bg-[#1B1B24] p-3 transition-colors hover:bg-[#292936] focus-within:bg-[#292936] sm:flex-row sm:items-start sm:gap-4 sm:p-4">
       {task.document && (hasImage ? (
         <div className="group/attachment relative size-20 shrink-0 sm:size-28">
           <a
@@ -605,7 +605,7 @@ function TaskCard({ task, onEdit, onComplete, onDelete, onDeleteAttachment, busy
           )}
         </div>
       </Link>
-      <div className="flex shrink-0 items-center gap-2 sm:justify-end">
+      <div className="flex shrink-0 items-center justify-end gap-2 sm:justify-end">
         <Button
           variant="ghost"
           size="icon"
@@ -865,7 +865,7 @@ export function FinancialTasksPage() {
               <CalendarClock className="size-4 shrink-0 text-primary" aria-hidden="true" />
               Deadlines and attachments are optional.                             Completing or removing a task sends it to your history.
             </div>
-            <div className="grid auto-rows-fr gap-3" aria-busy={loading}>
+            <div className="grid items-start gap-3" aria-busy={loading}>
               {tasks.length === 0 ? (
                 <EmptyDataState
                   icon={CheckCircle2}

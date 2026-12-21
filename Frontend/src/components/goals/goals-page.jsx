@@ -133,23 +133,35 @@ function isPastAchievementDate(goal) {
   return today >= achievementDate && Number(goal.currentAmt) < Number(goal.targetAmount)
 }
 
-function SummaryCard({ title, amount, description, icon: Icon, tone = "primary", currency }) {
-  const toneClass = tone === "success" ? "bg-success/10 text-success" : "bg-primary/10 text-primary"
+function SummaryCard({ title, amount, description, indicatorLabel, icon: Icon, tone = "primary", currency }) {
+  const isSaved = tone === "success"
+  const iconToneClass = isSaved
+    ? "bg-[#20372D] text-[#75C99A]"
+    : "bg-[#393222] text-[#DDBB78]"
+  const amountToneClass = isSaved ? "text-[#75C99A]" : "text-[#E6C783]"
+  const indicatorToneClass = isSaved ? "bg-[#75C99A]" : "bg-[#DDBB78]"
+  const indicatorTextToneClass = isSaved ? "text-[#75C99A]" : "text-[#DDBB78]"
+
   return (
-    <Card className="relative overflow-hidden">
-      <CardContent className="flex items-start justify-between gap-4 p-5 sm:p-6">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <p className="mt-2 break-words font-display text-2xl font-semibold tabular-nums sm:text-3xl">
-            {formatCurrency(amount, currency)}
-          </p>
-          <p className="mt-1.5 text-xs text-muted-foreground">{description}</p>
+    <Card className="border border-[#30303B] bg-[#1B1B24] py-0 ring-0">
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between gap-4">
+          <p className="pt-1 text-sm font-medium text-[#B0ADBB]">{title}</p>
+          <div className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${iconToneClass}`}>
+            <Icon className="size-5" aria-hidden="true" />
+          </div>
         </div>
-        <div className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${toneClass}`}>
-          <Icon className="size-5" aria-hidden="true" />
+        <p className={`mt-3 break-words font-display text-2xl font-[650] tabular-nums ${amountToneClass}`}>
+          {formatCurrency(amount, currency)}
+        </p>
+        <p className="mt-2 text-sm text-[#9997A7]">{description}</p>
+        <div className="mt-4 border-t border-[#30303B] pt-3">
+          <p className={`flex items-center gap-1.5 text-xs ${indicatorTextToneClass}`}>
+            <span className={`size-2 shrink-0 rounded-full ${indicatorToneClass}`} aria-hidden="true" />
+            {indicatorLabel}
+          </p>
         </div>
       </CardContent>
-      <div className={`absolute inset-x-0 bottom-0 h-1 ${tone === "success" ? "bg-success/60" : "bg-primary/60"}`} />
     </Card>
   )
 }
@@ -386,8 +398,8 @@ export function GoalsPage() {
         <>
           {schedulerNotice && <p role="status" className="rounded-xl border border-warning/30 bg-warning/5 px-4 py-3 text-sm text-muted-foreground">{schedulerNotice}</p>}
           <section className="grid gap-3 sm:grid-cols-2" aria-label="Goal savings summary">
-            <SummaryCard title="Total saved" amount={visibleData?.amountPaid ?? 0} description="Across active goals and recorded history" icon={CircleDollarSign} tone="success" currency={currency} />
-            <SummaryCard title="Remaining to save" amount={visibleData?.amountRemaining ?? 0} description="Outstanding across active goals" icon={PiggyBank} currency={currency} />
+            <SummaryCard title="Total saved" amount={visibleData?.amountPaid ?? 0} description="Across active goals and recorded history" indicatorLabel="Money already set aside" icon={CircleDollarSign} tone="success" currency={currency} />
+            <SummaryCard title="Remaining to save" amount={visibleData?.amountRemaining ?? 0} description="Outstanding across active goals" indicatorLabel="Amount left to reach your targets" icon={PiggyBank} currency={currency} />
           </section>
 
           {goals.length === 0 && !category ? (
