@@ -395,7 +395,7 @@ export function ExpensesPage() {
   const [editingExpense, setEditingExpense] = useState(null)
   const [deletingExpense, setDeletingExpense] = useState(null)
   const hasLoadedRef = useRef(Boolean(initialExpenses))
-  const { toast, showToast } = useSuccessToast()
+  const { toast, queueToast, flushQueuedToast } = useSuccessToast()
 
   useEffect(() => {
     let active = true
@@ -413,6 +413,7 @@ export function ExpensesPage() {
     setLoadFailed(false)
 
     async function load() {
+      let deferToastUntilAdjustedPage = false
       try {
         const [result, availableCategories] = await Promise.all([
           getExpenses(query),
@@ -421,6 +422,7 @@ export function ExpensesPage() {
         if (!active) return
         hasLoadedRef.current = true
         if (result.expenses.length === 0 && page > 1 && result.totalPages > 0 && page > result.totalPages) {
+          deferToastUntilAdjustedPage = true
           setPage(result.totalPages)
           return
         }
@@ -439,12 +441,13 @@ export function ExpensesPage() {
         if (active) {
           setLoading(false)
           setListRefreshing(false)
+          if (!deferToastUntilAdjustedPage) flushQueuedToast()
         }
       }
     }
     load()
     return () => { active = false }
-  }, [category, page, sortBy, sortType, reloadKey])
+  }, [category, page, sortBy, sortType, reloadKey, flushQueuedToast])
 
   const visibleTotal = useMemo(
     () => expenses.reduce((sum, expense) => sum + (Number(expense.amount) || 0), 0),
@@ -461,12 +464,12 @@ export function ExpensesPage() {
     }
     setEditingExpense(null)
     setReloadKey((key) => key + 1)
-    showToast(isEditing ? "Expense updated." : "Expense added.")
+    queueToast(isEditing ? "Expense updated." : "Expense created.")
   }
 
   async function removeExpense(expenseId, answers) {
     await deleteExpense(expenseId, answers)
-    showToast("Expense deleted.")
+    queueToast("Expense deleted and moved to history.")
     if (expenses.length === 1 && page > 1) setPage((current) => current - 1)
     else setReloadKey((key) => key + 1)
   }

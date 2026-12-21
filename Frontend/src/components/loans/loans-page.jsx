@@ -281,7 +281,7 @@ export function LoansPage() {
   const [refreshing, setRefreshing] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [listError, setListError] = useState(false)
-  const { toast, showToast } = useSuccessToast()
+  const { toast, queueToast, flushQueuedToast } = useSuccessToast()
   const hasLoadedRef = useRef(false)
   const currency = getSelectedCurrency()
   const [sortBy, sortType] = sort.split(":")
@@ -299,6 +299,7 @@ export function LoansPage() {
 
   useEffect(() => {
     let active = true
+    let deferToastUntilAdjustedPage = false
     const cached = getCachedLoanPage(query)
 
     if (cached) {
@@ -315,7 +316,10 @@ export function LoansPage() {
         if (!active) return
         setData(result)
         hasLoadedRef.current = true
-        if (page > result.totalPages && result.totalPages > 0) setPage(result.totalPages)
+        if (page > result.totalPages && result.totalPages > 0) {
+          deferToastUntilAdjustedPage = true
+          setPage(result.totalPages)
+        }
         setLoadError(false)
       })
       .catch(() => {
@@ -327,10 +331,11 @@ export function LoansPage() {
         if (!active) return
         setLoading(false)
         setRefreshing(false)
+        if (!deferToastUntilAdjustedPage) flushQueuedToast()
       })
 
     return () => { active = false }
-  }, [query, reloadKey, page])
+  }, [query, reloadKey, page, flushQueuedToast])
 
   const changeSort = (value) => {
     setSort(value)
@@ -342,14 +347,21 @@ export function LoansPage() {
   }
 
   async function saveLoan(values) {
+    const isEditing = Boolean(editingLoan)
     let result
-    if (editingLoan) result = await updateLoan(editingLoan._id, values)
+    if (isEditing) result = await updateLoan(editingLoan._id, values)
     else {
       result = await createLoan(values)
       setPage(1)
     }
     const status = result?.updatedLoan?.status ?? result?.status
-    if (String(status ?? "").toLowerCase() === "completed") showToast("Loan paid off.")
+    if (String(status ?? "").toLowerCase() === "completed" && (result?.pushToHistory || result?.pushedToHistory)) {
+      queueToast("Loan paid off and moved to history.")
+    } else if (String(status ?? "").toLowerCase() === "completed") {
+      queueToast("Loan paid off.")
+    } else {
+      queueToast(isEditing ? "Loan updated." : "Loan created.")
+    }
     setEditingLoan(null)
     refresh()
   }
@@ -357,14 +369,21 @@ export function LoansPage() {
   async function recordPayment(amount) {
     const result = await makeLoanPayment(payingLoan._id, amount)
     const status = result?.updatedLoan?.status ?? result?.status
-    if (String(status ?? "").toLowerCase() === "completed") showToast("Loan paid off.")
+    if (String(status ?? "").toLowerCase() === "completed" && (result?.pushToHistory || result?.pushedToHistory)) {
+      queueToast("Loan paid off and moved to history.")
+    } else if (String(status ?? "").toLowerCase() === "completed") {
+      queueToast("Loan paid off.")
+    } else {
+      queueToast("Payment recorded.")
+    }
     if (loans.length === 1 && page > 1) setPage((current) => current - 1)
     else refresh()
     setPayingLoan(null)
   }
 
   async function removeLoan(reason) {
-    await deleteLoan(deletingLoan._id, reason)
+    const result = await deleteLoan(deletingLoan._id, reason)
+    queueToast(result?.history ? "Loan deleted and moved to history." : "Loan deleted.")
     if (loans.length === 1 && page > 1) setPage((current) => current - 1)
     else refresh()
     setDeletingLoan(null)

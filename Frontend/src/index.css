@@ -261,7 +261,7 @@ html {
 @keyframes finch-toast-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(-7px);
   }
   to {
     opacity: 1;
@@ -269,16 +269,16 @@ html {
   }
 }
 .finch-toast-enter {
-  animation: finch-toast-enter 260ms ease-out both;
+  animation: finch-toast-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes finch-toast-exit {
   to {
     opacity: 0;
-    transform: translateY(2px);
+    transform: translateY(-4px);
   }
 }
 .finch-toast-exit {
-  animation: finch-toast-exit 180ms ease-in both;
+  animation: finch-toast-exit 150ms ease forwards;
 }
 @keyframes finch-success-check {
   from {
@@ -311,11 +311,11 @@ html {
   }
 
   .finch-toast-enter {
-    animation: finch-toast-fade-in 260ms ease-out both;
+    animation: finch-toast-fade-in 180ms ease-out both;
   }
 
   .finch-toast-exit {
-    animation: finch-toast-fade-out 180ms ease-in both;
+    animation: finch-toast-fade-out 150ms ease both;
   }
 
   .finch-success-check {

@@ -291,7 +291,7 @@ export function GoalsPage() {
   const [loadError, setLoadError] = useState(false)
   const [listError, setListError] = useState(false)
   const [schedulerNotice, setSchedulerNotice] = useState("")
-  const { toast, showToast } = useSuccessToast()
+  const { toast, queueToast, flushQueuedToast } = useSuccessToast()
   const hasLoadedRef = useRef(false)
   const currency = getSelectedCurrency()
   const [sortBy, sortType] = sort.split(":")
@@ -312,6 +312,7 @@ export function GoalsPage() {
 
   useEffect(() => {
     let active = true
+    let deferToastUntilAdjustedPage = false
     const cached = getCachedGoalPage(query)
     if (cached) {
       setData(cached)
@@ -327,7 +328,10 @@ export function GoalsPage() {
         if (!active) return
         setData(result)
         hasLoadedRef.current = true
-        if (page > result.totalPages && result.totalPages > 0) setPage(result.totalPages)
+        if (page > result.totalPages && result.totalPages > 0) {
+          deferToastUntilAdjustedPage = true
+          setPage(result.totalPages)
+        }
         setLoadError(false)
       })
       .catch(() => {
@@ -339,10 +343,11 @@ export function GoalsPage() {
         if (!active) return
         setLoading(false)
         setRefreshing(false)
+        if (!deferToastUntilAdjustedPage) flushQueuedToast()
       })
 
     return () => { active = false }
-  }, [query, reloadKey, page])
+  }, [query, reloadKey, page, flushQueuedToast])
 
   function refresh() {
     setReloadKey((current) => current + 1)
@@ -358,16 +363,25 @@ export function GoalsPage() {
   }
 
   async function saveGoal(values) {
+    const isEditing = Boolean(editingGoalId)
     let result
-    if (editingGoalId) result = await updateGoal(editingGoalId, values)
+    if (isEditing) result = await updateGoal(editingGoalId, values)
     else {
       result = await createGoal(values)
       setPage(1)
     }
     const status = result?.updatedGoal?.status ?? result?.status
-    if (String(status ?? "").toLowerCase() === "achieved") showToast("Goal achieved.")
+    let message
+    if (String(status ?? "").toLowerCase() === "achieved" && result?.pushedToHistory) {
+      message = "Goal achieved and moved to history."
+    } else if (String(status ?? "").toLowerCase() === "achieved") {
+      message = "Goal achieved."
+    } else {
+      message = isEditing ? "Goal updated." : "Goal created."
+    }
     setEditingGoal(null)
     await syncSchedulerAfterMutation()
+    queueToast(message)
     refresh()
   }
 
@@ -375,16 +389,25 @@ export function GoalsPage() {
     if (!contributingGoalId) return
     const result = await makeGoalContribution(contributingGoalId, amount)
     const status = result?.updatedGoal?.status ?? result?.status
-    if (String(status ?? "").toLowerCase() === "achieved") showToast("Goal achieved.")
+    let message
+    if (String(status ?? "").toLowerCase() === "achieved" && result?.pushedToHistory) {
+      message = "Goal achieved and moved to history."
+    } else if (String(status ?? "").toLowerCase() === "achieved") {
+      message = "Goal achieved."
+    } else {
+      message = "Contribution recorded."
+    }
     await syncSchedulerAfterMutation()
     setContributingGoal(null)
+    queueToast(message)
     refresh()
   }
 
   async function removeGoal() {
     if (!deletingGoalId) return
-    await deleteGoal(deletingGoalId)
+    const result = await deleteGoal(deletingGoalId)
     await syncSchedulerAfterMutation()
+    queueToast(result?.history ? "Goal deleted and moved to history." : "Goal deleted.")
     if (goals.length === 1 && page > 1) setPage((current) => current - 1)
     else refresh()
     setDeletingGoal(null)

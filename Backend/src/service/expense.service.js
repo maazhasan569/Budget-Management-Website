@@ -2,7 +2,7 @@ import ApiError from "../utils/ApiError.js"
 import { Expense } from "../models/budget/expense.models.js"
 import { Users } from "../models/users.models.js"
 import { paginate } from "../utils/pagination.js"
-import { History } from "../models/history.models.js"
+import pushToHistory from "../utils/pushToHistory.js"
 export class ExpenseTracker {
     constructor(budget, userId) {
         if (!budget || budget <= 0) {
@@ -142,7 +142,7 @@ export class ExpenseTracker {
         }
 
 
-        if (!user || !user.autoApplyMonthly) return null;
+        if (!user || !user.autoApplyMonthly || !user.lastAppliedAt) return null;
         const day = Math.min(new Date(user.payDate || user.createdAt).getDate(), 28);
 
         const task = cron.schedule(`0 0 ${day} * *  `, async () => {
@@ -163,7 +163,7 @@ export class ExpenseTracker {
             ) {
                 return null;
             }
-            if (user.payDate.getMonth === user.lastAppliedAt.getMonth()) return null
+            if (user.payDate.getMonth() === user.lastAppliedAt.getMonth()) return null
             user.remainingBudget += user.budget
             user.netIncome += (user.income - user.budget)
             user.lastAppliedAt = new Date()

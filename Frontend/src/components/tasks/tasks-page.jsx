@@ -672,7 +672,7 @@ export function FinancialTasksPage() {
   const [deletingAttachmentTask, setDeletingAttachmentTask] = useState(null)
   const [busyTaskId, setBusyTaskId] = useState(null)
   const [actionError, setActionError] = useState("")
-  const { toast, showToast } = useSuccessToast()
+  const { toast, showToast, queueToast, flushQueuedToast } = useSuccessToast()
   const categoryOptions = useMemo(() => {
     const categoriesByKey = new Map()
     for (const item of [...categories, ...tasks.map((task) => task.category)]) {
@@ -706,11 +706,13 @@ export function FinancialTasksPage() {
 
   useEffect(() => {
     let active = true
+    let deferToastUntilAdjustedPage = false
 
     getTasks({ page, limit: PAGE_SIZE, category: category || undefined })
       .then((result) => {
         if (!active) return
         if (!result.tasks.length && page > 1 && page > result.totalPages) {
+          deferToastUntilAdjustedPage = true
           setPage(Math.max(1, result.totalPages))
           return
         }
@@ -722,15 +724,21 @@ export function FinancialTasksPage() {
         if (active) setLoadErrorKey(requestKey)
       })
       .finally(() => {
-        if (active) setLoadedRequestKey(requestKey)
+        if (active) {
+          setLoadedRequestKey(requestKey)
+          if (!deferToastUntilAdjustedPage) flushQueuedToast()
+        }
       })
 
     return () => { active = false }
-  }, [category, page, reloadKey, requestKey])
+  }, [category, page, reloadKey, requestKey, flushQueuedToast])
 
   async function handleSaveTask({ taskId, ...values }) {
-    if (taskId) await updateTask(taskId, values)
-    else await createTask(values)
+    const isEditing = Boolean(taskId)
+    const result = isEditing
+      ? await updateTask(taskId, values)
+      : await createTask(values)
+    queueToast(isEditing ? "Task updated." : "Task created.")
     setCategory("")
     setPage(1)
     setReloadKey((key) => key + 1)
@@ -747,7 +755,7 @@ export function FinancialTasksPage() {
     try {
       const result = await completeTask(task._id)
       if (String(result?.status ?? "").toLowerCase() === "completed") {
-        showToast("Task completed.")
+        queueToast("Task completed and moved to history.")
       }
       setReloadKey((key) => key + 1)
     } catch (error) {
@@ -761,7 +769,10 @@ export function FinancialTasksPage() {
     setBusyTaskId(taskId)
     setActionError("")
     try {
-      await deleteTask(taskId)
+      const result = await deleteTask(taskId)
+      const deletedTask = result?.tasks?.find((item) => String(item._id) === String(taskId))
+      const wasMarkedDeleted = String(deletedTask?.status ?? "").toLowerCase() === "deleted"
+      queueToast(wasMarkedDeleted ? "Task deleted and moved to history." : "Task deleted.")
       if (tasks.length === 1 && page > 1) setPage((current) => current - 1)
       else setReloadKey((key) => key + 1)
     } finally {
@@ -781,6 +792,7 @@ export function FinancialTasksPage() {
           ? { ...currentTask, document: null, publicId: null }
           : currentTask
       )
+      showToast("Attachment deleted.")
     } finally {
       setBusyTaskId(null)
     }
