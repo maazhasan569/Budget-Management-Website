@@ -11,7 +11,6 @@ import {
   HandCoins,
   Pencil,
   PiggyBank,
-  Plus,
   RotateCw,
   Tags,
   Target,

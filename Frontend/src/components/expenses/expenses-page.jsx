@@ -10,7 +10,6 @@ import {
   HeartPulse,
   Pencil,
   Plane,
-  Plus,
   ReceiptText,
   RotateCw,
   Shirt,
@@ -488,6 +487,17 @@ export function ExpensesPage() {
           <AddRecordButton label="Add expense" onClick={() => { setEditingExpense(null); setFormOpen(true) }} />
         </header>
         <ExpensesError onRetry={() => setReloadKey((key) => key + 1)} />
+        {formOpen && (
+          <ExpenseFormDialog
+            key="new-expense"
+            open
+            onOpenChange={setFormOpen}
+            expense={null}
+            categories={categories}
+            currency={currency}
+            onSave={saveExpense}
+          />
+        )}
       </div>
     )
   }

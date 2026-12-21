@@ -66,15 +66,6 @@ export function DashboardSkeleton() {
   return (
     <LoadingSkeletonTheme>
       <div aria-label="Loading dashboard" aria-busy="true" className="mx-auto max-w-7xl space-y-7">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-3">
-            <Skeleton height={14} width={118} />
-            <Skeleton height={38} width={300} />
-            <Skeleton height={16} width={350} />
-          </div>
-          <Skeleton height={38} width={112} borderRadius={10} />
-        </div>
-
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard score />
           <SummaryCard action />

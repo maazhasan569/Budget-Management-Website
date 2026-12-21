@@ -551,7 +551,7 @@ export function DashboardPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-7">
       <header>
-        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Overview</h1>
+        <h1 className="sr-only">Overview</h1>
       </header>
 
       {refreshFailed && (

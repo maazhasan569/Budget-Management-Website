@@ -244,7 +244,7 @@ export function SettingsContent() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-1">
-      <h1 className="mb-5 text-2xl font-semibold tracking-tight">Settings</h1>
+      <h1 className="sr-only">Settings</h1>
 
       {loading ? (
         <SettingsSkeleton />

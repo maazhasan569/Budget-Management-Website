@@ -4,10 +4,6 @@ export function HistorySkeleton() {
   return (
     <LoadingSkeletonTheme>
       <div className="mx-auto max-w-7xl space-y-7" aria-label="Loading history" aria-busy="true">
-        <header className="space-y-2">
-          <Skeleton height={38} width={180} />
-          <Skeleton height={16} width={360} />
-        </header>
         <section className="rounded-2xl border border-border bg-card">
           <div className="border-b border-border/70 p-5">
             <Skeleton height={20} width={160} />

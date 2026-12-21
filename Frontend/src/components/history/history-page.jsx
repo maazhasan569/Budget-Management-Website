@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from "react"
-import { useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import {
   AlertCircle,
   ArrowDownLeft,
   Banknote,
   CheckSquare,
   CircleDollarSign,
-  Eye,
   FileText,
   RotateCw,
   Target,
@@ -365,8 +364,7 @@ export function HistoryPageContent() {
     return (
       <div className="mx-auto max-w-7xl space-y-7">
         <header>
-          <p className="mb-2 text-sm font-medium text-primary">A record of completed activity</p>
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">History</h1>
+          <h1 className="sr-only">History</h1>
         </header>
         <HistoryError message={error} onRetry={retry} />
       </div>
@@ -376,11 +374,7 @@ export function HistoryPageContent() {
   return (
     <div className="mx-auto max-w-7xl space-y-7">
       <header>
-        <p className="mb-2 text-sm font-medium text-primary">A record of completed activity</p>
-        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">History</h1>
-        <p className="mt-2 text-muted-foreground">
-          Review items you’ve completed or moved out of your active lists.
-        </p>
+        <h1 className="sr-only">History</h1>
       </header>
 
       <Card>
@@ -409,20 +403,32 @@ export function HistoryPageContent() {
               <ul className="divide-y divide-border/70 px-5">
                 {visibleRecords.map(({ type, label, icon: Icon, record, key }) => {
                   const amount = getRecordAmount(type, record)
+                  const query = searchParams.toString()
+                  const detailPath = `/history/${type}/${encodeURIComponent(record._id)}${query ? `?${query}` : ""}`
                   return (
                     <li key={key} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:py-5">
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        <Link
+                          to={detailPath}
+                          aria-label={`View full details for ${getRecordTitle(type, record)}`}
+                          className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary outline-none transition-colors hover:bg-[#342C52] hover:text-[#B7A8FF] focus-visible:ring-2 focus-visible:ring-[#9B87F5]/50"
+                        >
                           <Icon className="size-5" aria-hidden="true" />
-                        </div>
+                        </Link>
                         <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="break-words font-medium">{getRecordTitle(type, record)}</h2>
-                            <Badge variant="outline">{label}</Badge>
-                          </div>
-                          <p className="mt-1 break-words text-sm text-muted-foreground">
-                            {getRecordDescription(type, record)}
-                          </p>
+                          <Link
+                            to={detailPath}
+                            aria-label={`View full details for ${getRecordTitle(type, record)}`}
+                            className="block rounded-md outline-none transition-colors hover:text-[#B7A8FF] focus-visible:ring-2 focus-visible:ring-[#9B87F5]/50"
+                          >
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h2 className="break-words font-medium">{getRecordTitle(type, record)}</h2>
+                              <Badge variant="outline">{label}</Badge>
+                            </div>
+                            <p className="mt-1 break-words text-sm text-muted-foreground">
+                              {getRecordDescription(type, record)}
+                            </p>
+                          </Link>
                           {type === "tasks" && record.document && (
                             <div className="mt-2 flex items-center gap-2">
                               {isImageAttachment(record.document) ? (
@@ -460,19 +466,6 @@ export function HistoryPageContent() {
                             {type === "expenses" ? `Amount ${amount}` : amount}
                           </span>
                         )}
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            const query = searchParams.toString()
-                            navigate(`/history/${type}/${encodeURIComponent(record._id)}${query ? `?${query}` : ""}`)
-                          }}
-                          aria-label={`View full details for ${getRecordTitle(type, record)}`}
-                        >
-                          <Eye className="mr-1.5 size-4" aria-hidden="true" />
-                          View
-                        </Button>
                       </div>
                     </li>
                   )

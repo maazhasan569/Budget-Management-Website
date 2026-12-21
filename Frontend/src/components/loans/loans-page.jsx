@@ -11,7 +11,6 @@ import {
   HandCoins,
   Landmark,
   Pencil,
-  Plus,
   RotateCw,
   Tags,
   Trash2,
