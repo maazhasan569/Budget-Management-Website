@@ -57,6 +57,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { getStatusColorClass } from "@/lib/status-colors"
 
 const PAGE_SIZE = 10
 const ALL_CATEGORIES = "__all_task_categories__"
@@ -527,20 +528,20 @@ function TaskCard({ task, onEdit, onComplete, onDelete, onDeleteAttachment, busy
   const hasImage = task.document && fileIsImage(task.document)
 
   return (
-    <article className="flex flex-col gap-4 rounded-xl border border-[#30303B] bg-[#1B1B24] p-4 transition-colors hover:bg-[#292936] sm:flex-row sm:items-start sm:p-5">
+    <article className="flex h-full min-h-[184px] flex-col gap-4 rounded-xl border border-[#30303B] bg-[#1B1B24] p-4 transition-colors hover:bg-[#292936] focus-within:bg-[#292936] sm:flex-row sm:items-start sm:p-5">
       {task.document && (hasImage ? (
-        <div className="group/attachment relative w-full sm:w-40">
+        <div className="group/attachment relative size-20 shrink-0 sm:size-28">
           <a
             href={task.document}
             target="_blank"
             rel="noreferrer"
             aria-label={`Open image attachment for ${task.name}`}
-            className="block w-full overflow-hidden rounded-lg border border-border"
+            className="block size-full overflow-hidden rounded-lg border border-border"
           >
             <img
               src={task.document}
               alt={`Attachment for ${task.name}`}
-              className="h-28 w-full object-cover"
+              className="size-full object-cover"
             />
           </a>
           <Button
@@ -583,14 +584,14 @@ function TaskCard({ task, onEdit, onComplete, onDelete, onDeleteAttachment, busy
       <Link
         to={`/financial-tasks/${encodeURIComponent(task._id)}`}
         aria-label={`View task ${task.name || "details"}`}
-        className="-m-2 block min-w-0 flex-1 rounded-lg p-2 text-foreground outline-none transition-colors hover:bg-[#342C52]/35 focus-visible:ring-2 focus-visible:ring-[#9B87F5]/50"
+        className="-m-2 block min-w-0 flex-1 rounded-lg p-2 text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#9B87F5]/50"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="break-words text-base font-semibold">{task.name || "Untitled task"}</h2>
-          <Badge variant={status.variant}>{status.label}</Badge>
+          <h2 className="line-clamp-2 break-words text-base font-semibold">{task.name || "Untitled task"}</h2>
+          <Badge variant={status.variant} className={getStatusColorClass(status.label)}>{status.label}</Badge>
         </div>
         {task.description && (
-          <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{task.description}</p>
+          <p className="mt-1.5 line-clamp-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{task.description}</p>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {task.dueDate && (
@@ -864,7 +865,7 @@ export function FinancialTasksPage() {
               <CalendarClock className="size-4 shrink-0 text-primary" aria-hidden="true" />
               Deadlines and attachments are optional.                             Completing or removing a task sends it to your history.
             </div>
-            <div className="space-y-3" aria-busy={loading}>
+            <div className="grid auto-rows-fr gap-3" aria-busy={loading}>
               {tasks.length === 0 ? (
                 <EmptyDataState
                   icon={CheckCircle2}

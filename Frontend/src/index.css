@@ -43,6 +43,24 @@
   --chart-3: hsl(35 48% 51%);
   --chart-4: hsl(336 31% 55%);
   --chart-5: hsl(218 30% 50%);
+
+  --progress-track: #30303B;
+  --progress-start: #7865D8;
+  --progress-end: #B7A8FF;
+
+  --status-progress-bg: #292642;
+  --status-progress-text: #B7A8FF;
+  --status-completed-bg: #1E382E;
+  --status-completed-text: #83C9A4;
+  --status-overdue-bg: #40262D;
+  --status-overdue-text: #F08D99;
+  --status-pending-bg: #39332A;
+  --status-pending-text: #E6BD7D;
+  --status-hold-bg: #292E38;
+  --status-hold-text: #AAB5C8;
+  --status-deleted-bg: #38252B;
+  --status-deleted-text: #E58B96;
+  --status-deleted-dot: #CF6978;
 }
 
 .dark {
@@ -133,6 +151,64 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+}
+
+.status-badge-progress,
+.status-badge-completed,
+.status-badge-overdue,
+.status-badge-pending,
+.status-badge-hold,
+.status-badge-deleted {
+  border-width: 1px;
+}
+
+.status-badge-progress {
+  border-color: color-mix(in srgb, var(--status-progress-text) 24%, transparent);
+  background-color: var(--status-progress-bg);
+  color: var(--status-progress-text);
+}
+
+.status-badge-completed {
+  border-color: color-mix(in srgb, var(--status-completed-text) 24%, transparent);
+  background-color: var(--status-completed-bg);
+  color: var(--status-completed-text);
+}
+
+.status-badge-overdue {
+  border-color: color-mix(in srgb, var(--status-overdue-text) 24%, transparent);
+  background-color: var(--status-overdue-bg);
+  color: var(--status-overdue-text);
+}
+
+.status-badge-pending {
+  border-color: color-mix(in srgb, var(--status-pending-text) 24%, transparent);
+  background-color: var(--status-pending-bg);
+  color: var(--status-pending-text);
+}
+
+.status-badge-hold {
+  border-color: color-mix(in srgb, var(--status-hold-text) 24%, transparent);
+  background-color: var(--status-hold-bg);
+  color: var(--status-hold-text);
+}
+
+.status-badge-deleted {
+  border-color: color-mix(in srgb, var(--status-deleted-text) 24%, transparent);
+  background-color: var(--status-deleted-bg);
+  color: var(--status-deleted-text);
+}
+
+.status-badge-deleted::before {
+  background-color: var(--status-deleted-dot);
+  border-radius: 9999px;
+  content: "";
+  flex: none;
+  height: 0.375rem;
+  width: 0.375rem;
+}
+
+.financial-progress-indicator {
+  background-image: linear-gradient(90deg, var(--progress-start), var(--progress-end));
 }
 
 @layer base {

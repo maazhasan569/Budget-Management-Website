@@ -48,6 +48,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { formatCurrency, getSelectedCurrency } from "@/lib/currency"
+import { getStatusColorClass } from "@/lib/status-colors"
 
 function formatNumber(value) {
   return Number(value ?? 0).toLocaleString(undefined, {
@@ -377,7 +378,10 @@ function AlertsCard({ alerts, flagged, alertsError, flaggedError, onRetry }) {
                           <p className="text-xs text-muted-foreground">{itemType}</p>
                         </div>
                       </div>
-                      <Badge variant={overdue || days <= 3 ? "destructive" : "secondary"}>
+                      <Badge
+                        variant="outline"
+                        className={getStatusColorClass(overdue ? "Overdue" : days <= 3 ? "Pending" : "In Progress")}
+                      >
                         {overdue ? `Overdue ${Math.abs(days)}d` : `Due in ${days}d`}
                       </Badge>
                     </div>
@@ -415,7 +419,7 @@ function AlertsCard({ alerts, flagged, alertsError, flaggedError, onRetry }) {
                           <p className="text-xs text-muted-foreground">{itemType} · Flagged</p>
                         </div>
                       </div>
-                      <Badge variant="outline" className="shrink-0 border-warning/40 text-warning">
+                      <Badge variant="outline" className={`shrink-0 ${getStatusColorClass(formatFlagStatus(item.status))}`}>
                         {formatFlagStatus(item.status)}
                       </Badge>
                     </div>

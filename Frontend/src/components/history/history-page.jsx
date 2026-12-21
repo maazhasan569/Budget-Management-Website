@@ -40,6 +40,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination"
 import { formatCurrency } from "@/lib/currency"
+import { getStatusColorClass } from "@/lib/status-colors"
 
 const PAGE_SIZE = 10
 const HISTORY_TYPES = [
@@ -209,7 +210,11 @@ function HistoryRecordDetails({ item }) {
             {fields.map(({ field, label, value }) => (
               <div key={field} className="grid gap-1 py-3 sm:grid-cols-[minmax(130px,0.7fr)_minmax(0,1.3fr)] sm:gap-4">
                 <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="break-words text-sm font-medium">{value}</dd>
+                <dd className="break-words text-sm font-medium">
+                  {field === "status"
+                    ? <Badge variant="outline" className={getStatusColorClass(value)}>{value}</Badge>
+                    : value}
+                </dd>
               </div>
             ))}
           </dl>

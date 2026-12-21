@@ -62,6 +62,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination"
 import { formatCurrency, getSelectedCurrency } from "@/lib/currency"
+import { getStatusColorClass } from "@/lib/status-colors"
 
 const PAGE_SIZE = 8
 const ALL_CATEGORIES = "__all_categories__"
@@ -201,7 +202,7 @@ function LoanCard({ loan, currency, onEdit, onPay, onDelete }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="break-words text-base font-semibold leading-tight sm:text-lg">{loan.loanName || "Untitled loan"}</h3>
-              <Badge variant={statusVariant}>{status}</Badge>
+              <Badge variant={statusVariant} className={getStatusColorClass(status)}>{status}</Badge>
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1" style={{ color }}><Tags className="size-3.5" aria-hidden="true" />{category}</span>

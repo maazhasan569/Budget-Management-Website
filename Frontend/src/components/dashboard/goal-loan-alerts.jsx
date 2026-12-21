@@ -2,6 +2,7 @@ import { AlertTriangle, Clock } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import { getStatusColorClass } from "@/lib/status-colors"
 
 const alerts = [
   { id: "1", type: "loan", name: "Car loan installment", amount: 420, daysUntilDue: 2 },
@@ -51,10 +52,7 @@ export function GoalLoanAlerts() {
               </div>
               <Badge
                 variant={u.variant === "warning" ? "outline" : u.variant}
-                className={cn(
-                  "shrink-0",
-                  u.variant === "warning" && "border-warning text-warning"
-                )}
+                className={cn("shrink-0", getStatusColorClass(item.daysUntilDue < 0 ? "Overdue" : "Pending"))}
               >
                 {u.label}
               </Badge>
