@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import {
   AlertCircle,
   ArrowDownWideNarrow,
@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   CircleDollarSign,
   Clock3,
-  Eye,
   HandCoins,
   Landmark,
   Pencil,
@@ -28,6 +27,7 @@ import {
   updateLoan,
 } from "@/api/loans/loans"
 import { EmptyDataState } from "@/components/dashboard/empty-data-state"
+import { AddRecordButton } from "@/components/ui/add-record-button"
 import {
   DeleteLoanDialog,
   LoanFormDialog,
@@ -160,7 +160,7 @@ function LoansError({ onRetry }) {
   )
 }
 
-function LoanCard({ loan, currency, onView, onEdit, onPay, onDelete }) {
+function LoanCard({ loan, currency, onEdit, onPay, onDelete }) {
   const target = Math.max(0, Number(loan.loanTargetAmt) || 0)
   const paid = Math.max(0, Number(loan.currentAmt) || 0)
   const remaining = Math.max(0, target - paid)
@@ -188,7 +188,12 @@ function LoanCard({ loan, currency, onView, onEdit, onPay, onDelete }) {
             : ""
 
   return (
-    <article className="rounded-xl border border-border/80 bg-card p-4 transition-colors hover:bg-muted/15 sm:p-5">
+    <article className="rounded-xl border border-[#30303B] bg-[#1B1B24] p-4 sm:p-5">
+      <Link
+        to={`/loans/${encodeURIComponent(loan._id)}`}
+        aria-label={`View loan ${loan.loanName || "details"}`}
+        className="-m-2 block rounded-xl p-2 text-foreground outline-none transition-colors hover:bg-[#292936] focus-visible:ring-2 focus-visible:ring-[#9B87F5]/50"
+      >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border" style={{ color, borderColor: `color-mix(in srgb, ${color} 35%, transparent)`, backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` }}>
@@ -224,15 +229,13 @@ function LoanCard({ loan, currency, onView, onEdit, onPay, onDelete }) {
           <span>Remaining <strong className="font-semibold tabular-nums text-foreground">{formatCurrency(remaining, currency)}</strong></span>
         </div>
       </div>
+      </Link>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
         <span className="text-xs text-muted-foreground">
           {loan.autoDeduction ? "Automatic repayment" : `${Number(loan.totalDeductions) || 0} manual ${Number(loan.totalDeductions) === 1 ? "payment" : "payments"}`}
         </span>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
-          <Button variant="ghost" size="icon-lg" className="size-10 text-muted-foreground hover:bg-primary/10 hover:text-primary" aria-label={`View ${loan.loanName}`} title={`View ${loan.loanName}`} onClick={() => onView(loan)}>
-            <Eye className="size-4" aria-hidden="true" />
-          </Button>
           {canPay && (
             <Button size="sm" variant="secondary" title={paymentDisabledReason || "Record a manual repayment"} onClick={() => onPay(loan)}>
               <HandCoins className="mr-1.5 size-4" aria-hidden="true" />Pay
@@ -255,7 +258,6 @@ function LoanCard({ loan, currency, onView, onEdit, onPay, onDelete }) {
 }
 
 export function LoansPage() {
-  const navigate = useNavigate()
   const [page, setPage] = useState(1)
   const [category, setCategory] = useState("")
   const [sort, setSort] = useState(DEFAULT_SORT)
@@ -356,17 +358,9 @@ export function LoansPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 sm:space-y-7">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-2 text-sm font-medium text-primary">A steady plan for what you owe</p>
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Loans</h1>
-          <p className="mt-2 max-w-2xl text-muted-foreground">Track repayments, see what remains, and keep every loan moving forward.</p>
-        </div>
-        {loans.length > 0 && (
-          <Button onClick={() => { setEditingLoan(null); setFormOpen(true) }}>
-            <Plus className="mr-2 size-4" aria-hidden="true" />Add loan
-          </Button>
-        )}
+      <header className="flex justify-end">
+        <h1 className="sr-only">Loans</h1>
+        <AddRecordButton label="Add loan" onClick={() => { setEditingLoan(null); setFormOpen(true) }} />
       </header>
 
       {loadError ? (
@@ -450,7 +444,6 @@ export function LoansPage() {
                       key={loan._id}
                       loan={loan}
                       currency={currency}
-                      onView={(selected) => navigate(`/loans/${encodeURIComponent(selected._id)}`)}
                       onEdit={(selected) => { setEditingLoan(selected); setFormOpen(true) }}
                       onPay={setPayingLoan}
                       onDelete={setDeletingLoan}

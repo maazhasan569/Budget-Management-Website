@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import {
   BookOpen,
   Car,
@@ -8,7 +8,6 @@ import {
   CircleDollarSign,
   Fuel,
   HeartPulse,
-  Eye,
   Pencil,
   Plane,
   Plus,
@@ -34,6 +33,7 @@ import {
   updateExpense,
 } from "@/api/expenses/expenses"
 import { EmptyDataState } from "@/components/dashboard/empty-data-state"
+import { AddRecordButton } from "@/components/ui/add-record-button"
 import { ExpensesSkeleton } from "@/components/expenses/expenses-skeleton"
 import { Button } from "@/components/ui/button"
 import {
@@ -305,7 +305,7 @@ function DeleteExpenseDialog({ expense, open, onOpenChange, onDelete }) {
   )
 }
 
-function ExpenseRow({ expense, currency, onView, onEdit, onDelete }) {
+function ExpenseRow({ expense, currency, onEdit, onDelete }) {
   const category = expense.category || "General"
   const normalizedCategory = category.toLowerCase()
   const Icon = CATEGORY_ICON_RULES.find(({ terms }) =>
@@ -320,37 +320,38 @@ function ExpenseRow({ expense, currency, onView, onEdit, onDelete }) {
 
   return (
     <article className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-3 py-3 transition-colors hover:bg-[#292936] focus-within:bg-[#292936] sm:px-4 sm:py-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border" style={{ ...categoryStyle, backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` }}>
-          <Icon className="size-[18px]" aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <p className="break-words text-base font-semibold leading-tight sm:text-[17px]">{expense.name || "Untitled expense"}</p>
-          <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="inline-flex max-w-full items-center rounded-full border px-2 py-0.5 text-xs font-medium" style={{ ...categoryStyle, backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` }}>
-              {category}
-            </span>
-            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <CalendarDays className="size-3.5" aria-hidden="true" />{formatDate(expense.createdAt)}
-            </span>
+      <Link
+        to={`/expenses/${encodeURIComponent(expense._id)}`}
+        aria-label={`View expense ${expense.name || "details"}`}
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg outline-none transition-colors hover:bg-[#342C52]/35 focus-visible:ring-2 focus-visible:ring-[#9B87F5]/50"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border" style={{ ...categoryStyle, backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` }}>
+            <Icon className="size-[18px]" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <p className="break-words text-base font-semibold leading-tight sm:text-[17px]">{expense.name || "Untitled expense"}</p>
+            <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="inline-flex max-w-full items-center rounded-full border px-2 py-0.5 text-xs font-medium" style={{ ...categoryStyle, backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` }}>
+                {category}
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                <CalendarDays className="size-3.5" aria-hidden="true" />{formatDate(expense.createdAt)}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
-      <div className="flex flex-col items-end gap-1.5">
         <p className="whitespace-nowrap text-base font-semibold tabular-nums text-foreground sm:text-lg">
           {formatCurrency(Math.abs(Number(expense.amount)), currency)}
         </p>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="size-9 text-[#9997A7] transition-colors hover:bg-[#342C52] hover:text-[#B7A8FF] focus-visible:ring-[#9B87F5]/50 dark:hover:bg-[#342C52]" aria-label={`View ${expense.name}`} title={`View ${expense.name}`} onClick={() => onView(expense)}>
-            <Eye className="size-4" aria-hidden="true" />
-          </Button>
+      </Link>
+      <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" className="size-9 text-[#9997A7] transition-colors hover:bg-[#342C52] hover:text-[#B7A8FF] focus-visible:ring-[#9B87F5]/50 dark:hover:bg-[#342C52]" aria-label={`Edit ${expense.name}`} title={`Edit ${expense.name}`} onClick={() => onEdit(expense)}>
           <Pencil className="size-4" aria-hidden="true" />
           </Button>
           <Button variant="ghost" size="icon" className="size-9 text-[#D47D89] transition-colors hover:bg-[#E47786]/10 hover:text-[#E47786] focus-visible:ring-[#E47786]/50 dark:hover:bg-[#E47786]/10" aria-label={`Delete ${expense.name}`} title={`Delete ${expense.name}`} onClick={() => onDelete(expense)}>
             <Trash2 className="size-4" aria-hidden="true" />
           </Button>
-        </div>
       </div>
     </article>
   )
@@ -374,7 +375,6 @@ function ExpensesError({ onRetry }) {
 }
 
 export function ExpensesPage() {
-  const navigate = useNavigate()
   const initialQuery = { page: 1, limit: PAGE_SIZE, sortBy: "createdAt", sortType: "desc" }
   const initialExpenses = getCachedExpenses(initialQuery)
   const [expenses, setExpenses] = useState(initialExpenses?.expenses ?? [])
@@ -483,9 +483,9 @@ export function ExpensesPage() {
   if (loadFailed) {
     return (
       <div className="mx-auto max-w-7xl space-y-7">
-        <header>
-          <p className="mb-2 text-sm font-medium text-[#B7A8FF]">Your spending, organized</p>
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Expenses</h1>
+        <header className="flex justify-end">
+          <h1 className="sr-only">Expenses</h1>
+          <AddRecordButton label="Add expense" onClick={() => { setEditingExpense(null); setFormOpen(true) }} />
         </header>
         <ExpensesError onRetry={() => setReloadKey((key) => key + 1)} />
       </div>
@@ -494,17 +494,9 @@ export function ExpensesPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-7">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-2 text-sm font-medium text-[#B7A8FF]">Your spending, organized</p>
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Expenses</h1>
-          <p className="mt-2 max-w-xl leading-relaxed text-[#B7A8FF]/80">Keep every purchase in view and understand where your money goes.</p>
-        </div>
-        {expenses.length > 0 && (
-          <Button className="border border-[#B7A8FF]/15 bg-gradient-to-r from-[#8F7BE8] to-[#9B87F5] text-[#F3F1F8] shadow-sm transition-all hover:from-[#9B87F5] hover:to-[#B7A8FF] hover:shadow-md focus-visible:ring-[#9B87F5]/50" onClick={() => { setEditingExpense(null); setFormOpen(true) }}>
-            <Plus className="mr-2 size-4" aria-hidden="true" />Add expense
-          </Button>
-        )}
+      <header className="flex justify-end">
+        <h1 className="sr-only">Expenses</h1>
+        <AddRecordButton label="Add expense" onClick={() => { setEditingExpense(null); setFormOpen(true) }} />
       </header>
 
       {expenses.length === 0 && !category ? (
@@ -603,7 +595,6 @@ export function ExpensesPage() {
                       key={expense._id}
                       expense={expense}
                       currency={currency}
-                      onView={(selected) => navigate(`/expenses/${encodeURIComponent(selected._id)}`)}
                       onEdit={(selected) => { setEditingExpense(selected); setFormOpen(true) }}
                       onDelete={setDeletingExpense}
                     />

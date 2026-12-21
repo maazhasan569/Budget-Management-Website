@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import {
   AlertCircle,
   AlertTriangle,
@@ -9,7 +9,6 @@ import {
   Clock3,
   CloudUpload,
   Edit2,
-  Eye,
   FileText,
   ListTodo,
   Loader2,
@@ -22,6 +21,7 @@ import {
 
 import { completeTask, createTask, deleteTask, deleteTaskAttachment, getTaskCategories, getTasks, updateTask } from "@/api/tasks/tasks"
 import { EmptyDataState } from "@/components/dashboard/empty-data-state"
+import { AddRecordButton } from "@/components/ui/add-record-button"
 import {
   Attachment,
   AttachmentAction,
@@ -522,12 +522,12 @@ function TaskAttachmentDeleteDialog({ task, onOpenChange, onConfirm }) {
   )
 }
 
-function TaskCard({ task, onView, onEdit, onComplete, onDelete, onDeleteAttachment, busy }) {
+function TaskCard({ task, onEdit, onComplete, onDelete, onDeleteAttachment, busy }) {
   const status = TASK_STATUSES[task.status] ?? { label: task.status || "In progress", variant: "outline" }
   const hasImage = task.document && fileIsImage(task.document)
 
   return (
-    <article className="flex flex-col gap-4 rounded-xl border border-border/80 bg-card p-4 transition-colors hover:bg-muted/20 sm:flex-row sm:items-start sm:p-5">
+    <article className="flex flex-col gap-4 rounded-xl border border-[#30303B] bg-[#1B1B24] p-4 transition-colors hover:bg-[#292936] sm:flex-row sm:items-start sm:p-5">
       {task.document && (hasImage ? (
         <div className="group/attachment relative w-full sm:w-40">
           <a
@@ -580,7 +580,11 @@ function TaskCard({ task, onView, onEdit, onComplete, onDelete, onDeleteAttachme
           </Button>
         </div>
       ))}
-      <div className="min-w-0 flex-1">
+      <Link
+        to={`/financial-tasks/${encodeURIComponent(task._id)}`}
+        aria-label={`View task ${task.name || "details"}`}
+        className="-m-2 block min-w-0 flex-1 rounded-lg p-2 text-foreground outline-none transition-colors hover:bg-[#342C52]/35 focus-visible:ring-2 focus-visible:ring-[#9B87F5]/50"
+      >
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="break-words text-base font-semibold">{task.name || "Untitled task"}</h2>
           <Badge variant={status.variant}>{status.label}</Badge>
@@ -599,7 +603,7 @@ function TaskCard({ task, onView, onEdit, onComplete, onDelete, onDeleteAttachme
             <span className="rounded-full border border-border px-2.5 py-1">{task.category}</span>
           )}
         </div>
-      </div>
+      </Link>
       <div className="flex shrink-0 items-center gap-2 sm:justify-end">
         <Button
           variant="ghost"
@@ -610,15 +614,6 @@ function TaskCard({ task, onView, onEdit, onComplete, onDelete, onDeleteAttachme
           onClick={() => onEdit(task)}
         >
           <Edit2 aria-hidden="true" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={`View ${task.name}`}
-          title={`View ${task.name}`}
-          onClick={() => onView(task)}
-        >
-          <Eye aria-hidden="true" />
         </Button>
         {task.status === "in_progress" && (
           <Button variant="outline" size="sm" disabled={busy} title="Mark complete and move to history" onClick={() => onComplete(task)}>
@@ -659,7 +654,6 @@ function TasksError({ onRetry }) {
 }
 
 export function FinancialTasksPage() {
-  const navigate = useNavigate()
   const [tasks, setTasks] = useState([])
   const [categories, setCategories] = useState([])
   const [category, setCategory] = useState("")
@@ -789,10 +783,8 @@ export function FinancialTasksPage() {
   if (loading && !tasks.length) {
     return (
       <div className="mx-auto max-w-7xl space-y-7" aria-label="Loading tasks" aria-busy="true">
-        <header className="space-y-2">
-          <div className="h-4 w-32 animate-pulse rounded bg-muted" />
-          <div className="h-10 w-64 animate-pulse rounded bg-muted" />
-          <div className="h-4 w-80 max-w-full animate-pulse rounded bg-muted" />
+        <header className="flex justify-end">
+          <div className="size-10 animate-pulse rounded-xl bg-muted" />
         </header>
         <Card><CardContent className="space-y-3 p-5">{Array.from({ length: 4 }, (_, index) => <div key={index} className="h-24 animate-pulse rounded-xl bg-muted" />)}</CardContent></Card>
       </div>
@@ -801,15 +793,9 @@ export function FinancialTasksPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-7">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-2 text-sm font-medium text-primary">Small steps, handled</p>
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Financial tasks</h1>
-          <p className="mt-2 max-w-2xl text-muted-foreground">Keep important money tasks, deadlines, and supporting documents in one clear list.</p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-2 size-4" aria-hidden="true" />Add task
-        </Button>
+      <header className="flex justify-end">
+        <h1 className="sr-only">Financial tasks</h1>
+        <AddRecordButton label="Add financial task" onClick={() => setCreateOpen(true)} />
       </header>
 
       {actionError && (
@@ -893,7 +879,6 @@ export function FinancialTasksPage() {
                   key={task._id}
                   task={task}
                   busy={busyTaskId === task._id}
-                  onView={(selected) => navigate(`/financial-tasks/${encodeURIComponent(selected._id)}`)}
                   onEdit={setEditingTask}
                   onComplete={handleComplete}
                   onDelete={setDeletingTask}

@@ -4,13 +4,8 @@ export function LoansSkeleton() {
   return (
     <LoadingSkeletonTheme>
       <div className="mx-auto max-w-7xl space-y-7" aria-label="Loading loans" aria-busy="true">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <Skeleton height={14} width={126} />
-            <Skeleton height={38} width={190} />
-            <Skeleton height={16} width={340} />
-          </div>
-          <Skeleton height={40} width={136} borderRadius={10} />
+        <header className="flex justify-end">
+          <Skeleton height={40} width={40} borderRadius={10} />
         </header>
 
         <section className="grid gap-3 sm:grid-cols-2">

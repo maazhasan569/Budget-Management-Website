@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import {
   AlertCircle,
   ArrowDownWideNarrow,
@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   CircleDollarSign,
   Clock3,
-  Eye,
   Flag,
   HandCoins,
   Pencil,
@@ -30,6 +29,7 @@ import {
   updateGoal,
 } from "@/api/goals/goals"
 import { EmptyDataState } from "@/components/dashboard/empty-data-state"
+import { AddRecordButton } from "@/components/ui/add-record-button"
 import {
   DeleteGoalDialog,
   GoalContributionDialog,
@@ -171,7 +171,7 @@ function GoalsError({ onRetry }) {
   )
 }
 
-function GoalCard({ goal, currency, onView, onEdit, onContribute, onDelete }) {
+function GoalCard({ goal, currency, onEdit, onContribute, onDelete }) {
   const target = Math.max(0, Number(goal.targetAmount) || 0)
   const saved = Math.max(0, Number(goal.currentAmt) || 0)
   const remaining = Math.max(0, target - saved)
@@ -195,7 +195,12 @@ function GoalCard({ goal, currency, onView, onEdit, onContribute, onDelete }) {
             : ""
 
   return (
-    <article className="rounded-xl border border-border/80 bg-card p-4 transition-colors hover:bg-muted/15 sm:p-5">
+    <article className="rounded-xl border border-[#30303B] bg-[#1B1B24] p-4 sm:p-5">
+      <Link
+        to={`/goals/${encodeURIComponent(goal._id)}`}
+        aria-label={`View goal ${goal.goalName || "details"}`}
+        className="-m-2 block rounded-xl p-2 text-foreground outline-none transition-colors hover:bg-[#292936] focus-visible:ring-2 focus-visible:ring-[#9B87F5]/50"
+      >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border" style={{ color, borderColor: `color-mix(in srgb, ${color} 35%, transparent)`, backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` }}>
@@ -230,15 +235,13 @@ function GoalCard({ goal, currency, onView, onEdit, onContribute, onDelete }) {
           <span>Remaining <strong className="font-semibold tabular-nums text-foreground">{formatCurrency(remaining, currency)}</strong></span>
         </div>
       </div>
+      </Link>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
         <span className="text-xs text-muted-foreground">
           {goal.autoDeduction ? "Automatic contribution" : `${Number(goal.totalDeductions) || 0} manual ${Number(goal.totalDeductions) === 1 ? "contribution" : "contributions"}`}
         </span>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
-          <Button variant="ghost" size="icon-lg" className="size-10 text-muted-foreground hover:bg-primary/10 hover:text-primary" aria-label={`View ${goal.goalName}`} title={`View ${goal.goalName}`} onClick={() => onView(goal)}>
-            <Eye className="size-4" aria-hidden="true" />
-          </Button>
           {canContribute && (
             <Button size="sm" variant="secondary" onClick={() => onContribute(goal)}>
               <HandCoins className="mr-1.5 size-4" aria-hidden="true" />Contribute
@@ -261,7 +264,6 @@ function GoalCard({ goal, currency, onView, onEdit, onContribute, onDelete }) {
 }
 
 export function GoalsPage() {
-  const navigate = useNavigate()
   const [page, setPage] = useState(1)
   const [category, setCategory] = useState("")
   const [sort, setSort] = useState(DEFAULT_SORT)
@@ -373,17 +375,9 @@ export function GoalsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 sm:space-y-7">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-2 text-sm font-medium text-primary">Small steps toward what matters</p>
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Goals</h1>
-          <p className="mt-2 max-w-2xl text-muted-foreground">Turn the things you’re saving for into a steady, visible plan.</p>
-        </div>
-        {goals.length > 0 && (
-          <Button onClick={() => { setEditingGoal(null); setFormOpen(true) }}>
-            <Plus className="mr-2 size-4" aria-hidden="true" />Add goal
-          </Button>
-        )}
+      <header className="flex justify-end">
+        <h1 className="sr-only">Goals</h1>
+        <AddRecordButton label="Add goal" onClick={() => { setEditingGoal(null); setFormOpen(true) }} />
       </header>
 
       {loadError ? (
@@ -468,7 +462,6 @@ export function GoalsPage() {
                       key={goal._id}
                       goal={goal}
                       currency={currency}
-                      onView={(selected) => navigate(`/goals/${encodeURIComponent(selected._id)}`)}
                       onEdit={(selected) => { setEditingGoal(selected); setFormOpen(true) }}
                       onContribute={setContributingGoal}
                       onDelete={setDeletingGoal}

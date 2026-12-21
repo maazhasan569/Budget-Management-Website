@@ -4,13 +4,8 @@ export function ExpensesSkeleton() {
   return (
     <LoadingSkeletonTheme>
       <div className="mx-auto max-w-7xl space-y-7" aria-label="Loading expenses" aria-busy="true">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <Skeleton height={14} width={118} />
-            <Skeleton height={38} width={210} />
-            <Skeleton height={16} width={320} />
-          </div>
-          <Skeleton height={40} width={136} borderRadius={10} />
+        <header className="flex justify-end">
+          <Skeleton height={40} width={40} borderRadius={10} />
         </header>
 
         <section className="rounded-2xl border border-[#30303B] bg-[#1B1B24] p-5 sm:p-6">
