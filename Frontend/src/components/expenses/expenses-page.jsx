@@ -102,9 +102,13 @@ const SORT_LABELS = {
 }
 
 function categoryColor(category) {
-  const hash = [...String(category || "General").toLowerCase()]
-    .reduce((value, character) => value + character.charCodeAt(0), 0)
-  return `var(--chart-${(hash % 5) + 1})`
+  const normalized = String(category || "General").toLowerCase()
+  if (/(food|dining|restaurant|cafe|grocery)/.test(normalized)) return "#D7A66F"
+  if (/(transport|car|auto|vehicle|travel|fuel|gas)/.test(normalized)) return "#91ADD0"
+  if (/(shopping|clothing|apparel|store)/.test(normalized)) return "#B7A8FF"
+  if (/(bill|utility|electric|water|power)/.test(normalized)) return "#91BEA0"
+  if (/(health|medical|pharmacy)/.test(normalized)) return "#D88E9A"
+  return "#B7A8FF"
 }
 
 function formatDate(value) {
@@ -315,15 +319,15 @@ function ExpenseRow({ expense, currency, onView, onEdit, onDelete }) {
   }
 
   return (
-    <article className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 rounded-xl border border-border/80 bg-card p-3 transition-colors hover:bg-muted/30 sm:p-4">
+    <article className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-3 py-3 transition-colors hover:bg-[#292936] focus-within:bg-[#292936] sm:px-4 sm:py-4">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl" style={{ ...categoryStyle, backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)` }}>
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border" style={{ ...categoryStyle, backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` }}>
           <Icon className="size-[18px]" aria-hidden="true" />
         </div>
         <div className="min-w-0">
           <p className="break-words text-base font-semibold leading-tight sm:text-[17px]">{expense.name || "Untitled expense"}</p>
           <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="inline-flex max-w-full items-center rounded-full border px-2 py-0.5 text-xs font-medium" style={categoryStyle}>
+            <span className="inline-flex max-w-full items-center rounded-full border px-2 py-0.5 text-xs font-medium" style={{ ...categoryStyle, backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` }}>
               {category}
             </span>
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -337,15 +341,13 @@ function ExpenseRow({ expense, currency, onView, onEdit, onDelete }) {
           {formatCurrency(Math.abs(Number(expense.amount)), currency)}
         </p>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="size-10 text-muted-foreground hover:bg-primary/10 hover:text-primary" aria-label={`View ${expense.name}`} title={`View ${expense.name}`} onClick={() => onView(expense)}>
+          <Button variant="ghost" size="icon" className="size-9 text-[#9997A7] transition-colors hover:bg-[#342C52] hover:text-[#B7A8FF] focus-visible:ring-[#9B87F5]/50" aria-label={`View ${expense.name}`} title={`View ${expense.name}`} onClick={() => onView(expense)}>
             <Eye className="size-4" aria-hidden="true" />
           </Button>
-          <span aria-hidden="true" className="h-6 border-l border-border" />
-          <Button variant="ghost" size="icon" className="size-10 text-muted-foreground hover:bg-primary/10 hover:text-primary" aria-label={`Edit ${expense.name}`} title={`Edit ${expense.name}`} onClick={() => onEdit(expense)}>
+          <Button variant="ghost" size="icon" className="size-9 text-[#9997A7] transition-colors hover:bg-[#342C52] hover:text-[#B7A8FF] focus-visible:ring-[#9B87F5]/50" aria-label={`Edit ${expense.name}`} title={`Edit ${expense.name}`} onClick={() => onEdit(expense)}>
           <Pencil className="size-4" aria-hidden="true" />
           </Button>
-          <span aria-hidden="true" className="h-6 border-l border-border" />
-          <Button variant="ghost" size="icon" className="size-10 text-destructive/80 hover:bg-destructive/10 hover:text-destructive" aria-label={`Delete ${expense.name}`} title={`Delete ${expense.name}`} onClick={() => onDelete(expense)}>
+          <Button variant="ghost" size="icon" className="size-9 text-[#D47D89] transition-colors hover:bg-[#E47786]/10 hover:text-[#E47786] focus-visible:ring-[#E47786]/50" aria-label={`Delete ${expense.name}`} title={`Delete ${expense.name}`} onClick={() => onDelete(expense)}>
             <Trash2 className="size-4" aria-hidden="true" />
           </Button>
         </div>
@@ -482,7 +484,7 @@ export function ExpensesPage() {
     return (
       <div className="mx-auto max-w-7xl space-y-7">
         <header>
-          <p className="mb-2 text-sm font-medium text-primary">Your spending, organized</p>
+          <p className="mb-2 text-sm font-medium text-[#B7A8FF]">Your spending, organized</p>
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Expenses</h1>
         </header>
         <ExpensesError onRetry={() => setReloadKey((key) => key + 1)} />
@@ -494,19 +496,19 @@ export function ExpensesPage() {
     <div className="mx-auto max-w-7xl space-y-7">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-2 text-sm font-medium text-primary">Your spending, organized</p>
+          <p className="mb-2 text-sm font-medium text-[#B7A8FF]">Your spending, organized</p>
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Expenses</h1>
-          <p className="mt-2 text-muted-foreground">Keep every purchase in view and understand where your money goes.</p>
+          <p className="mt-2 max-w-xl leading-relaxed text-[#B7A8FF]/80">Keep every purchase in view and understand where your money goes.</p>
         </div>
         {expenses.length > 0 && (
-          <Button onClick={() => { setEditingExpense(null); setFormOpen(true) }}>
+          <Button className="border border-[#B7A8FF]/15 bg-gradient-to-r from-[#8F7BE8] to-[#9B87F5] text-[#F3F1F8] shadow-sm transition-all hover:from-[#9B87F5] hover:to-[#B7A8FF] hover:shadow-md focus-visible:ring-[#9B87F5]/50" onClick={() => { setEditingExpense(null); setFormOpen(true) }}>
             <Plus className="mr-2 size-4" aria-hidden="true" />Add expense
           </Button>
         )}
       </header>
 
       {expenses.length === 0 && !category ? (
-        <Card>
+        <Card className="border border-[#30303B] bg-[#1B1B24]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Wallet className="size-4 text-primary" aria-hidden="true" />Your expense log</CardTitle>
             <CardDescription>Every purchase you record will appear here.</CardDescription>
@@ -522,7 +524,7 @@ export function ExpensesPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="border border-[#30303B] bg-[#1B1B24]">
         <CardHeader className="flex flex-col gap-3 border-b border-border/70 pb-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <CardTitle className="flex items-center gap-2"><ReceiptText className="size-4 text-primary" aria-hidden="true" />Expense log</CardTitle>
@@ -535,36 +537,36 @@ export function ExpensesPage() {
                 value={category || ALL_CATEGORIES}
                 onValueChange={(value) => changeCategory(value === ALL_CATEGORIES ? "" : value)}
               >
-                <SelectTrigger className="h-9 min-w-0 w-full px-2.5 text-xs sm:w-[220px] sm:px-3 sm:text-sm" aria-label="Filter expenses by category">
+                <SelectTrigger className="h-10 min-w-0 w-full border-[#30303B] bg-[#22222D] px-2.5 text-xs text-[#F3F1F8] transition-colors hover:bg-[#292936] focus-visible:ring-[#9B87F5]/40 sm:w-[220px] sm:px-3 sm:text-sm" aria-label="Filter expenses by category">
                   <SelectValue>{category || "All categories"}</SelectValue>
                 </SelectTrigger>
-                <SelectContent className="p-1.5">
+                <SelectContent className="border border-[#30303B] bg-[#22222D] p-1.5 text-[#F3F1F8]">
                   <SelectGroup>
                     <SelectLabel>Categories</SelectLabel>
-                    <SelectItem value={ALL_CATEGORIES}>All categories</SelectItem>
-                    {categories.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
+                    <SelectItem className="focus:bg-[#342C52] focus:text-[#B7A8FF]" value={ALL_CATEGORIES}>All categories</SelectItem>
+                    {categories.map((item) => <SelectItem className="focus:bg-[#342C52] focus:text-[#B7A8FF]" key={item} value={item}>{item}</SelectItem>)}
                   </SelectGroup>
                 </SelectContent>
               </Select>
               <Select value={`${sortBy}:${sortType}`} onValueChange={changeSort}>
-                <SelectTrigger className="h-9 min-w-0 w-full px-2.5 text-xs sm:w-[160px] sm:px-3 sm:text-sm" aria-label="Sort expenses">
+                <SelectTrigger className="h-10 min-w-0 w-full border-[#30303B] bg-[#22222D] px-2.5 text-xs text-[#F3F1F8] transition-colors hover:bg-[#292936] focus-visible:ring-[#9B87F5]/40 sm:w-[160px] sm:px-3 sm:text-sm" aria-label="Sort expenses">
                   <SelectValue>{SORT_LABELS[`${sortBy}:${sortType}`]}</SelectValue>
                 </SelectTrigger>
-                <SelectContent className="p-1.5">
+                <SelectContent className="border border-[#30303B] bg-[#22222D] p-1.5 text-[#F3F1F8]">
                   <SelectGroup>
                     <SelectLabel>Sort by</SelectLabel>
-                    <SelectItem value="createdAt:desc">Newest first</SelectItem>
-                    <SelectItem value="createdAt:asc">Oldest first</SelectItem>
-                    <SelectItem value="amount:desc">Amount: high to low</SelectItem>
-                    <SelectItem value="amount:asc">Amount: low to high</SelectItem>
-                    <SelectItem value="name:asc">Name: A to Z</SelectItem>
-                    <SelectItem value="name:desc">Name: Z to A</SelectItem>
+                    <SelectItem className="focus:bg-[#342C52] focus:text-[#B7A8FF]" value="createdAt:desc">Newest first</SelectItem>
+                    <SelectItem className="focus:bg-[#342C52] focus:text-[#B7A8FF]" value="createdAt:asc">Oldest first</SelectItem>
+                    <SelectItem className="focus:bg-[#342C52] focus:text-[#B7A8FF]" value="amount:desc">Amount: high to low</SelectItem>
+                    <SelectItem className="focus:bg-[#342C52] focus:text-[#B7A8FF]" value="amount:asc">Amount: low to high</SelectItem>
+                    <SelectItem className="focus:bg-[#342C52] focus:text-[#B7A8FF]" value="name:asc">Name: A to Z</SelectItem>
+                    <SelectItem className="focus:bg-[#342C52] focus:text-[#B7A8FF]" value="name:desc">Name: Z to A</SelectItem>
                   </SelectGroup>
                 </SelectContent>
               </Select>
             </div>
           </CardHeader>
-          <CardContent className="space-y-3 pt-3" aria-busy={listRefreshing}>
+          <CardContent className="space-y-4 pt-4" aria-busy={listRefreshing}>
             {listRefreshing && (
               <div role="status" aria-label="Refreshing expense list" className="flex justify-center rounded-lg bg-muted/50 py-2">
                 <Spinner className="text-primary" aria-hidden="true" />
@@ -586,7 +588,7 @@ export function ExpensesPage() {
               />
             ) : (
               <>
-                <div className="mb-1 flex items-center justify-end gap-3 rounded-xl bg-muted/45 px-3 py-2.5 sm:px-4">
+                <div className="mb-1 flex items-center justify-end gap-3 rounded-xl border border-[#30303B] bg-[#22222D] px-3 py-2.5 sm:px-4">
                   {totalPages > 1 && (
                     <p className="mr-auto text-xs text-muted-foreground">Page {page} of {totalPages}</p>
                   )}
@@ -595,7 +597,7 @@ export function ExpensesPage() {
                     <span className="text-xl font-bold tabular-nums text-foreground sm:text-2xl">{formatCurrency(visibleTotal, currency)}</span>
                   </div>
                 </div>
-                <div className="space-y-2.5">
+                <div className="divide-y divide-[#30303B] overflow-hidden rounded-xl border border-[#30303B] bg-[#17171F]/70">
                   {expenses.map((expense) => (
                     <ExpenseRow
                       key={expense._id}
@@ -608,20 +610,20 @@ export function ExpensesPage() {
                   ))}
                 </div>
                 {totalPages > 1 && (
-                  <div className="flex flex-col items-center gap-3 border-t border-border/70 pt-4 sm:flex-row sm:justify-between">
+                  <div className="flex flex-col items-center gap-3 border-t border-[#30303B] pt-4 sm:flex-row sm:justify-between">
                     <p className="text-xs text-muted-foreground">Page {page} of {totalPages}</p>
                     <Pagination className="mx-0 w-auto">
                       <PaginationContent>
                         <PaginationItem>
-                          <PaginationPrevious href="#expenses" aria-disabled={page <= 1} tabIndex={page <= 1 ? -1 : undefined} className={page <= 1 ? "pointer-events-none opacity-50" : ""} onClick={(event) => { event.preventDefault(); if (page > 1) setPage(page - 1) }} />
+                          <PaginationPrevious href="#expenses" aria-disabled={page <= 1} tabIndex={page <= 1 ? -1 : undefined} className={`border-[#30303B] bg-[#22222D] text-[#F3F1F8] hover:bg-[#292936] ${page <= 1 ? "pointer-events-none opacity-50" : ""}`} onClick={(event) => { event.preventDefault(); if (page > 1) setPage(page - 1) }} />
                         </PaginationItem>
                         {Array.from({ length: totalPages }, (_, index) => index + 1).slice(Math.max(0, page - 2), Math.max(0, page - 2) + 5).map((pageNumber) => (
                           <PaginationItem key={pageNumber}>
-                            <PaginationLink href="#expenses" isActive={pageNumber === page} aria-label={`Go to page ${pageNumber}`} onClick={(event) => { event.preventDefault(); setPage(pageNumber) }}>{pageNumber}</PaginationLink>
+                            <PaginationLink href="#expenses" isActive={pageNumber === page} aria-label={`Go to page ${pageNumber}`} className={pageNumber === page ? "border-[#9B87F5] bg-[#342C52] text-[#B7A8FF] hover:bg-[#342C52] hover:text-[#B7A8FF]" : "text-[#9997A7] hover:bg-[#292936] hover:text-[#F3F1F8]"} onClick={(event) => { event.preventDefault(); setPage(pageNumber) }}>{pageNumber}</PaginationLink>
                           </PaginationItem>
                         ))}
                         <PaginationItem>
-                          <PaginationNext href="#expenses" aria-disabled={page >= totalPages} tabIndex={page >= totalPages ? -1 : undefined} className={page >= totalPages ? "pointer-events-none opacity-50" : ""} onClick={(event) => { event.preventDefault(); if (page < totalPages) setPage(page + 1) }} />
+                          <PaginationNext href="#expenses" aria-disabled={page >= totalPages} tabIndex={page >= totalPages ? -1 : undefined} className={`border-[#30303B] bg-[#22222D] text-[#F3F1F8] hover:bg-[#292936] ${page >= totalPages ? "pointer-events-none opacity-50" : ""}`} onClick={(event) => { event.preventDefault(); if (page < totalPages) setPage(page + 1) }} />
                         </PaginationItem>
                       </PaginationContent>
                     </Pagination>

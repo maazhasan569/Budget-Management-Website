@@ -36,8 +36,8 @@ const secondaryNavigation = [
 function SidebarContent({ onNavigate, onLogout }) {
   return (
     <>
-      <div className="flex h-[76px] items-center gap-3 border-b border-sidebar-border px-5">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground shadow-sm">
+      <div className="flex h-[76px] items-center gap-3 border-b border-[#30303B] px-5">
+        <div className="flex size-10 items-center justify-center rounded-xl bg-[#342C52] text-[#B7A8FF]">
           <Wallet className="size-5" aria-hidden="true" />
         </div>
         <div className="min-w-0">
@@ -56,9 +56,9 @@ function SidebarContent({ onNavigate, onLogout }) {
             to={to}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#B5A6FF]/80 hover:text-white hover:shadow-md ${
+              `group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-200 hover:bg-[#292936] hover:text-[#F3F1F8] ${
                 isActive
-                  ? "bg-primary text-white shadow-sm"
+                  ? "bg-[#342C52] text-[#B7A8FF]"
                   : "text-muted-foreground"
               }`
             }
@@ -77,9 +77,9 @@ function SidebarContent({ onNavigate, onLogout }) {
             to={to}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#B5A6FF]/80 hover:text-white hover:shadow-md ${
+              `group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-200 hover:bg-[#292936] hover:text-[#F3F1F8] ${
                 isActive
-                  ? "bg-primary text-white shadow-sm"
+                  ? "bg-[#342C52] text-[#B7A8FF]"
                   : "text-muted-foreground"
               }`
             }
@@ -90,7 +90,7 @@ function SidebarContent({ onNavigate, onLogout }) {
         ))}
       </nav>
 
-      <div className="border-t border-sidebar-border p-3">
+      <div className="border-t border-[#30303B] p-3">
         <div className="mb-3 flex items-center gap-3 rounded-xl bg-sidebar-accent/60 p-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
             <CircleHelp className="size-4" aria-hidden="true" />
@@ -148,7 +148,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground lg:flex">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-[#30303B] bg-[#15151C] text-[#F3F1F8] lg:flex">
         <SidebarContent onLogout={handleLogout} />
       </aside>
 
@@ -172,7 +172,7 @@ export function AppShell() {
               transition={{ duration: 0.16, ease: "easeOut" }}
             />
             <motion.aside
-              className="relative flex h-full w-[min(84vw,300px)] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground shadow-xl will-change-transform"
+              className="relative flex h-full w-[min(84vw,300px)] flex-col border-r border-[#30303B] bg-[#15151C] text-[#F3F1F8] shadow-xl will-change-transform"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
