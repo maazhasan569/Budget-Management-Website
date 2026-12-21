@@ -5,7 +5,7 @@ import { Task } from "../models/dailyLife/task.models.js";
 import ApiError from "../utils/ApiError.js";
 import { paginate } from "../utils/pagination.js";
 import { FileService } from "../service/fileUpload.service.js";
-
+import { sortDoc } from "../utils/sortDoc.js";
 
 const getAllTasks = asyncHandler(async (req, res) => {
     const { page = 1, limit = 10, sortBy, sortType, } = req.query
