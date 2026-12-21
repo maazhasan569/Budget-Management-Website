@@ -341,13 +341,13 @@ function ExpenseRow({ expense, currency, onView, onEdit, onDelete }) {
           {formatCurrency(Math.abs(Number(expense.amount)), currency)}
         </p>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="size-9 text-[#9997A7] transition-colors hover:bg-[#342C52] hover:text-[#B7A8FF] focus-visible:ring-[#9B87F5]/50" aria-label={`View ${expense.name}`} title={`View ${expense.name}`} onClick={() => onView(expense)}>
+          <Button variant="ghost" size="icon" className="size-9 text-[#9997A7] transition-colors hover:bg-[#342C52] hover:text-[#B7A8FF] focus-visible:ring-[#9B87F5]/50 dark:hover:bg-[#342C52]" aria-label={`View ${expense.name}`} title={`View ${expense.name}`} onClick={() => onView(expense)}>
             <Eye className="size-4" aria-hidden="true" />
           </Button>
-          <Button variant="ghost" size="icon" className="size-9 text-[#9997A7] transition-colors hover:bg-[#342C52] hover:text-[#B7A8FF] focus-visible:ring-[#9B87F5]/50" aria-label={`Edit ${expense.name}`} title={`Edit ${expense.name}`} onClick={() => onEdit(expense)}>
+          <Button variant="ghost" size="icon" className="size-9 text-[#9997A7] transition-colors hover:bg-[#342C52] hover:text-[#B7A8FF] focus-visible:ring-[#9B87F5]/50 dark:hover:bg-[#342C52]" aria-label={`Edit ${expense.name}`} title={`Edit ${expense.name}`} onClick={() => onEdit(expense)}>
           <Pencil className="size-4" aria-hidden="true" />
           </Button>
-          <Button variant="ghost" size="icon" className="size-9 text-[#D47D89] transition-colors hover:bg-[#E47786]/10 hover:text-[#E47786] focus-visible:ring-[#E47786]/50" aria-label={`Delete ${expense.name}`} title={`Delete ${expense.name}`} onClick={() => onDelete(expense)}>
+          <Button variant="ghost" size="icon" className="size-9 text-[#D47D89] transition-colors hover:bg-[#E47786]/10 hover:text-[#E47786] focus-visible:ring-[#E47786]/50 dark:hover:bg-[#E47786]/10" aria-label={`Delete ${expense.name}`} title={`Delete ${expense.name}`} onClick={() => onDelete(expense)}>
             <Trash2 className="size-4" aria-hidden="true" />
           </Button>
         </div>
@@ -537,7 +537,7 @@ export function ExpensesPage() {
                 value={category || ALL_CATEGORIES}
                 onValueChange={(value) => changeCategory(value === ALL_CATEGORIES ? "" : value)}
               >
-                <SelectTrigger className="h-10 min-w-0 w-full border-[#30303B] bg-[#22222D] px-2.5 text-xs text-[#F3F1F8] transition-colors hover:bg-[#292936] focus-visible:ring-[#9B87F5]/40 sm:w-[220px] sm:px-3 sm:text-sm" aria-label="Filter expenses by category">
+                <SelectTrigger className="h-10 min-w-0 w-full border-[#30303B] bg-[#22222D] px-2.5 text-xs text-[#F3F1F8] transition-colors hover:bg-[#292936] focus-visible:ring-[#9B87F5]/40 dark:bg-[#22222D] dark:hover:bg-[#292936] sm:w-[220px] sm:px-3 sm:text-sm" aria-label="Filter expenses by category">
                   <SelectValue>{category || "All categories"}</SelectValue>
                 </SelectTrigger>
                 <SelectContent className="border border-[#30303B] bg-[#22222D] p-1.5 text-[#F3F1F8]">
@@ -549,7 +549,7 @@ export function ExpensesPage() {
                 </SelectContent>
               </Select>
               <Select value={`${sortBy}:${sortType}`} onValueChange={changeSort}>
-                <SelectTrigger className="h-10 min-w-0 w-full border-[#30303B] bg-[#22222D] px-2.5 text-xs text-[#F3F1F8] transition-colors hover:bg-[#292936] focus-visible:ring-[#9B87F5]/40 sm:w-[160px] sm:px-3 sm:text-sm" aria-label="Sort expenses">
+                <SelectTrigger className="h-10 min-w-0 w-full border-[#30303B] bg-[#22222D] px-2.5 text-xs text-[#F3F1F8] transition-colors hover:bg-[#292936] focus-visible:ring-[#9B87F5]/40 dark:bg-[#22222D] dark:hover:bg-[#292936] sm:w-[160px] sm:px-3 sm:text-sm" aria-label="Sort expenses">
                   <SelectValue>{SORT_LABELS[`${sortBy}:${sortType}`]}</SelectValue>
                 </SelectTrigger>
                 <SelectContent className="border border-[#30303B] bg-[#22222D] p-1.5 text-[#F3F1F8]">
@@ -615,15 +615,15 @@ export function ExpensesPage() {
                     <Pagination className="mx-0 w-auto">
                       <PaginationContent>
                         <PaginationItem>
-                          <PaginationPrevious href="#expenses" aria-disabled={page <= 1} tabIndex={page <= 1 ? -1 : undefined} className={`border-[#30303B] bg-[#22222D] text-[#F3F1F8] hover:bg-[#292936] ${page <= 1 ? "pointer-events-none opacity-50" : ""}`} onClick={(event) => { event.preventDefault(); if (page > 1) setPage(page - 1) }} />
+                          <PaginationPrevious href="#expenses" aria-disabled={page <= 1} tabIndex={page <= 1 ? -1 : undefined} className={`border-[#30303B] bg-[#22222D] text-[#F3F1F8] hover:bg-[#292936] dark:bg-[#22222D] dark:hover:bg-[#292936] ${page <= 1 ? "pointer-events-none opacity-50" : ""}`} onClick={(event) => { event.preventDefault(); if (page > 1) setPage(page - 1) }} />
                         </PaginationItem>
                         {Array.from({ length: totalPages }, (_, index) => index + 1).slice(Math.max(0, page - 2), Math.max(0, page - 2) + 5).map((pageNumber) => (
                           <PaginationItem key={pageNumber}>
-                            <PaginationLink href="#expenses" isActive={pageNumber === page} aria-label={`Go to page ${pageNumber}`} className={pageNumber === page ? "border-[#9B87F5] bg-[#342C52] text-[#B7A8FF] hover:bg-[#342C52] hover:text-[#B7A8FF]" : "text-[#9997A7] hover:bg-[#292936] hover:text-[#F3F1F8]"} onClick={(event) => { event.preventDefault(); setPage(pageNumber) }}>{pageNumber}</PaginationLink>
+                            <PaginationLink href="#expenses" isActive={pageNumber === page} aria-label={`Go to page ${pageNumber}`} className={pageNumber === page ? "border-[#9B87F5] bg-[#342C52] text-[#B7A8FF] hover:bg-[#342C52] hover:text-[#B7A8FF] dark:border-[#9B87F5] dark:bg-[#342C52] dark:text-[#B7A8FF] dark:hover:bg-[#342C52] dark:hover:text-[#B7A8FF]" : "text-[#9997A7] hover:bg-[#292936] hover:text-[#F3F1F8] dark:hover:bg-[#292936] dark:hover:text-[#F3F1F8]"} onClick={(event) => { event.preventDefault(); setPage(pageNumber) }}>{pageNumber}</PaginationLink>
                           </PaginationItem>
                         ))}
                         <PaginationItem>
-                          <PaginationNext href="#expenses" aria-disabled={page >= totalPages} tabIndex={page >= totalPages ? -1 : undefined} className={`border-[#30303B] bg-[#22222D] text-[#F3F1F8] hover:bg-[#292936] ${page >= totalPages ? "pointer-events-none opacity-50" : ""}`} onClick={(event) => { event.preventDefault(); if (page < totalPages) setPage(page + 1) }} />
+                          <PaginationNext href="#expenses" aria-disabled={page >= totalPages} tabIndex={page >= totalPages ? -1 : undefined} className={`border-[#30303B] bg-[#22222D] text-[#F3F1F8] hover:bg-[#292936] dark:bg-[#22222D] dark:hover:bg-[#292936] ${page >= totalPages ? "pointer-events-none opacity-50" : ""}`} onClick={(event) => { event.preventDefault(); if (page < totalPages) setPage(page + 1) }} />
                         </PaginationItem>
                       </PaginationContent>
                     </Pagination>
