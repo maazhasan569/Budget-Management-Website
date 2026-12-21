@@ -25,7 +25,8 @@ const getAllTasks = asyncHandler(async (req, res) => {
     if (!taskData.fetchedDoc.length) {
         throw new ApiError(404, "Task not found")
     }
-
+    
+    taskData.fetchedDoc = sortDoc(taskData.fetchedDoc , "in_progress" , "Overdue" )
     return res.status(200)
         .json(
             new ApiResponse(200, "fetched all tasks", taskData)

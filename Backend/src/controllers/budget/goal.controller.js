@@ -54,9 +54,7 @@ const getAllGoals = asyncHandler(async (req, res) => {
     if (!goalsData.fetchedDoc.length) {
         throw new ApiError(404, "Goals not found")
     }
-
-   goalsData.fetchedDoc =  sortDoc(goalsData.fetchedDoc , "in_progress" , "unAchieved")
-   console.log(goalsData.fetchedDoc)
+    goalsData.fetchedDoc = sortDoc(goalsData.fetchedDoc, "in_progress", "unAchieved")
 
 
     return res.status(200)

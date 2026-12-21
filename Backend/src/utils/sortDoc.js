@@ -1,6 +1,15 @@
-export const sortDoc = (doc , compare1 , compare2) => {
+export const sortDoc = (doc, compare1, compare2) => {
     const fetchedDoc = doc
-
+    let notFound = true
+    let idx = 0
+    while (notFound || idx <= fetchedDoc.length - 1) {
+        if (fetchedDoc[idx].status = compare2) {
+            notFound = false
+        } else {
+            idx++
+        }
+    }
+    if (notFound) return fetchedDoc
     let swap = true
     let max = fetchedDoc.length
     let temp = ""
