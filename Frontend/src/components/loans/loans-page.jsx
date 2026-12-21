@@ -233,7 +233,7 @@ function LoanCard({ loan, currency, onEdit, onPay, onDelete }) {
           <span className="text-muted-foreground">Repayment progress</span>
           <span className="font-medium tabular-nums">{Math.round(progress)}%</span>
         </div>
-        <Progress value={progress} aria-label={`${Math.round(progress)} percent repaid`} className="gap-0 [&_[data-slot=progress-track]]:h-2" />
+        <Progress value={progress} aria-label={`${Math.round(progress)} percent repaid`} className="gap-0 [&_[data-slot=progress-track]]:h-2 [&_[data-slot=progress-track]]:rounded-full [&_[data-slot=progress-indicator]]:rounded-full" />
         <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span>Paid <strong className="font-semibold tabular-nums text-foreground">{formatCurrency(paid, currency)}</strong></span>
           <span>Remaining <strong className="font-semibold tabular-nums text-foreground">{formatCurrency(remaining, currency)}</strong></span>

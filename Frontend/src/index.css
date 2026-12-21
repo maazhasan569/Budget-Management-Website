@@ -293,14 +293,6 @@ html {
 .finch-success-check {
   animation: finch-success-check 300ms ease-out both;
 }
-@keyframes finch-toast-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes finch-toast-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
 @keyframes finch-success-check-fade {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -308,14 +300,6 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .site-page-enter {
     animation: none;
-  }
-
-  .finch-toast-enter {
-    animation: finch-toast-fade-in 180ms ease-out both;
-  }
-
-  .finch-toast-exit {
-    animation: finch-toast-fade-out 150ms ease both;
   }
 
   .finch-success-check {

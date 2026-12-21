@@ -242,7 +242,7 @@ function GoalCard({ goal, currency, onEdit, onContribute, onDelete }) {
           <span className="text-muted-foreground">Savings progress</span>
           <span className="font-medium tabular-nums">{Math.round(progress)}%</span>
         </div>
-        <Progress value={progress} aria-label={`${Math.round(progress)} percent saved`} className="gap-0 [&_[data-slot=progress-track]]:h-2" />
+        <Progress value={progress} aria-label={`${Math.round(progress)} percent saved`} className="gap-0 [&_[data-slot=progress-track]]:h-2 [&_[data-slot=progress-track]]:rounded-full [&_[data-slot=progress-indicator]]:rounded-full" />
         <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span>Saved <strong className="font-semibold tabular-nums text-foreground">{formatCurrency(saved, currency)}</strong></span>
           <span>Remaining <strong className="font-semibold tabular-nums text-foreground">{formatCurrency(remaining, currency)}</strong></span>
