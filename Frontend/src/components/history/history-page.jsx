@@ -84,19 +84,20 @@ function getRecordTitle(type, record) {
   return record.name || "Task"
 }
 
+function getRecordStatus(type, record) {
+  if (type === "expenses") return record.deletionReason ? "Deleted" : ""
+  return formatStatus(record.status)
+}
+
 function getRecordDescription(type, record) {
   if (type === "expenses") {
     return record.deletionReason
       ? `Removed: ${formatStatus(record.deletionReason)}`
       : "Expense record"
   }
-  if (type === "loans") {
-    return [record.loanType, formatStatus(record.status)].filter(Boolean).join(" · ") || "Loan record"
-  }
-  if (type === "goals") {
-    return [formatStatus(record.status), record.type].filter(Boolean).join(" · ") || "Goal record"
-  }
-  return [record.description, formatStatus(record.status)].filter(Boolean).join(" · ") || "Task record"
+  if (type === "loans") return record.loanType || "Loan record"
+  if (type === "goals") return record.type || "Goal record"
+  return record.description || "Task record"
 }
 
 function getRecordAmount(type, record) {
@@ -408,6 +409,7 @@ export function HistoryPageContent() {
               <ul className="divide-y divide-border/70 px-5">
                 {visibleRecords.map(({ type, label, icon: Icon, record, key }) => {
                   const amount = getRecordAmount(type, record)
+                  const status = getRecordStatus(type, record)
                   const query = searchParams.toString()
                   const detailPath = `/history/${type}/${encodeURIComponent(record._id)}${query ? `?${query}` : ""}`
                   return (
@@ -429,6 +431,7 @@ export function HistoryPageContent() {
                             <div className="flex flex-wrap items-center gap-2">
                               <h2 className="break-words font-medium">{getRecordTitle(type, record)}</h2>
                               <Badge variant="outline">{label}</Badge>
+                              {status && <Badge variant="outline" className={getStatusColorClass(status)}>{status}</Badge>}
                             </div>
                             <p className="mt-1 break-words text-sm text-muted-foreground">
                               {getRecordDescription(type, record)}
