@@ -6,9 +6,10 @@ import ApiResponse from "../../../utils/ApiResponse.js"
 import { generateAccessAndRefreshToken } from "../../../utils/generateJwtToken.js"
 import { generateUsername } from "../../../utils/generateUsername.js"
 import { accessTokenCookieOptions , refreshTokenCookieOptions } from "../../../utils/cookie-config.js"
+import { error } from "node:console"
 
 
-const REDIRECTION_URL = process.env.REDIRECTION_URL || "http://localhost:8000/api/v1/auth/google/callback"
+const REDIRECTION_URL =  "http://localhost:8000/api/v1/auth/google/callback"
 const oauthClient = new OAuth2Client(
     process.env.CLIENT_ID,
     process.env.CLIENT_SECRET,
@@ -24,7 +25,7 @@ const getGoogleTokenAndPayload = async (code) => {
     try {
         const { tokens } = await oauthClient.getToken(code)
         oauthClient.setCredentials(tokens)
-        const ticket = await oauthClient.verifyIdToken(
+        const ticket =  await oauthClient.verifyIdToken(
             {
                 idToken: tokens.id_token,
                 audience: process.env.CLIENT_ID
@@ -33,7 +34,7 @@ const getGoogleTokenAndPayload = async (code) => {
         const payload = ticket.getPayload()
         return { payload, refresh_token: tokens.refresh_token, access_token: tokens.access_token }
     } catch (err) {
-        throw new ApiError(401, "unauthorized token or expired")
+        throw new ApiError(401, "unauthorized token or expired", err)
     }
 
 }
@@ -68,7 +69,7 @@ const registorUrl = asyncHandler((req, res) => {
         ],
         state: 'action=register'
     })
-
+    console.log(authUrl)
     res.redirect(authUrl)
 })
 
@@ -77,8 +78,10 @@ const loginOrRegistorGoogleUser = asyncHandler(async (req, res) => {
     //
     try {
         const { code, state } = req.query;
+        
         const decodedState = decodeURIComponent(state)
         const { payload, refresh_token, access_token } = await getGoogleTokenAndPayload(code)
+        
         const email = payload.email
         const username = await generateUsername(payload.email)
         const isUser = await Users.findOne({ email })
@@ -94,6 +97,7 @@ const loginOrRegistorGoogleUser = asyncHandler(async (req, res) => {
             email: payload.email,
             googleRefreshToken: refresh_token,
         })
+        console.log(user)
         if (!user) {
             throw new ApiError(500, "failed to create new user")
         }
@@ -105,23 +109,12 @@ const loginOrRegistorGoogleUser = asyncHandler(async (req, res) => {
             state === "action=register" ? "/questions" : "/dashboard",
             process.env.CORS_ORIGIN
         ).toString()
-        return res.status(200)
-            .cookie(
-            "accessToken", accessToken, accessTokenCookieOptions
-        ).cookie(
-            "refreshToken", refreshToken, refreshTokenCookieOptions
-            )
-            .redirect(frontendUrl)
-            .json(
-                new ApiResponse(200, "user logged in successfully", {
-                    [userKeyName]: user,
-                    accessToken,
-                    googleAccessToken: access_token
-                })
-            )
+        return res
+  .cookie("accessToken", accessToken, accessTokenCookieOptions)
+  .cookie("refreshToken", refreshToken, refreshTokenCookieOptions)
+  .redirect(frontendUrl)
 
-
-    } catch (error) {
+    } catch (err) {
         const isRegistration = req.query.state === "action=register";
 
         let message = "Google sign-in couldn't be completed. Please try again.";
@@ -140,6 +133,7 @@ const loginOrRegistorGoogleUser = asyncHandler(async (req, res) => {
         const frontendUrl = new URL(authPath, process.env.CORS_ORIGIN);
         frontendUrl.searchParams.set("error", message);
         return res.redirect(frontendUrl.toString());
+    
     }
 })
 export {

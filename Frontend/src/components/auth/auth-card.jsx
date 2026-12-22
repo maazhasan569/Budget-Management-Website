@@ -28,6 +28,7 @@ export function AuthCard({ initialMode = "sign-in" }) {
 
   const isSignIn = initialMode === "sign-in"
   const oauthError = searchParams.get("error")
+  console.log(oauthError)
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -38,8 +39,10 @@ export function AuthCard({ initialMode = "sign-in" }) {
     password: "",
   })
   const [serverError, setServerError] = useState(() =>
+    
     oauthError ? "We couldn’t sign you in with Google. Please try again or use email and password." : "",
   )
+  console.log(oauthError)
   const [resetSuccess, setResetSuccess] = useState(
     Boolean(location.state?.passwordResetSuccess),
   )
