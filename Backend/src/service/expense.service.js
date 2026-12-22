@@ -130,55 +130,142 @@ export class ExpenseTracker {
     }
 
 
-    async updateBudgetAndIncome() {
+    // async updateBudgetAndIncome() {
 
-        try {
-        const taskKey = String(this.userId);
-        const user = await Users.findOne({ _id: this.userId });
+    //     try {
+    //         const taskKey = String(this.userId);
+    //         const user = await Users.findOne({ _id: this.userId });
+    //         const old = existingTask.get(taskKey);
+    //         if (old) {
+    //             old.stop();
+    //             existingTask.delete(taskKey);
+    //         }
+
+
+    //         if (user && (!user.autoApplyMonthly && !user.payDate)) return null;
+    //         const day = Math.min(new Date(user.payDate).getDate(), 28);
+
+    //         const task = cron.schedule(`0 0 ${day} * *  `, async () => {
+
+    //             const user = await Users.findOne({ _id: this.userId });
+    //             if (!user || !user.autoApplyMonthly) {
+    //                 task.stop()
+    //                 existingTask.delete(taskKey)
+    //                 return;
+    //             }
+
+    //             const currentDate = new Date();
+    //             const lastPay = user.lastAppliedAt;
+
+    //             if (!lastPay && currentDate.getDate() >= user.payDate.getDate()) { // incase it is the user first auto payment
+    //                 user.remainingBudget += user.budget
+    //                 user.netIncome += (user.income - user.budget)
+    //                 user.lastAppliedAt = new Date()
+    //                 const updatedUser = await user.save()
+    //                 return {
+    //                     income: updatedUser.netIncome,
+    //                     netBudget: updatedUser.remainingBudget
+
+    //                 }
+    //             }
+
+    //             if (
+    //                 lastPay &&
+    //                 lastPay.getMonth() === currentDate.getMonth() 
+    //             ) {
+    //                 return null;
+    //             }
+
+    //             if(lastPay && currentDate.getDate() >= user.payDate.getDate())
+    //                 user.remainingBudget += user.budget
+    //                 user.netIncome += (user.income - user.budget)
+    //                 user.lastAppliedAt = new Date()
+    //                 const updatedUser = await user.save()
+    //                 return {
+    //                     income: updatedUser.netIncome,
+    //                     netBudget: updatedUser.remainingBudget
+    //                 }
+    //         })
+
+    //         existingTask.set(taskKey, task)
+    //     } catch (err) {
+    //         throw new ApiError(500, err.message)
+    //     }
+
+    // }
+
+    async applyMonthlyBudget(userId) {
+        const user = await Users.findById(userId);
+
+        if (!user || !user.autoApplyMonthly || !user.payDate) {
+            return null;
+        }
+
+        const now = new Date();
+        const last = user.lastAppliedAt;
+
+        const alreadyApplied =
+            last &&
+            last.getMonth() === now.getMonth() &&
+            last.getFullYear() === now.getFullYear();
+
+        if (alreadyApplied) return null;
+
+        user.remainingBudget += user.budget;
+        user.netIncome += (user.income - user.budget);
+        user.lastAppliedAt = now;
+
+        await user.save();
+    }
+
+    async scheduleMonthlyBudget(userId) {
+        const taskKey = String(userId);
+
         const old = existingTask.get(taskKey);
+
         if (old) {
             old.stop();
             existingTask.delete(taskKey);
         }
 
+        const user = await Users.findById(userId);
 
-        if (!user || !user.autoApplyMonthly || !user.lastAppliedAt) return null;
-        const day = Math.min(new Date(user.payDate || user.createdAt).getDate(), 28);
+        if (!user || !user.autoApplyMonthly || !user.payDate) {
+            return null;
+        }
 
-        const task = cron.schedule(`0 0 ${day} * *  `, async () => {
+        const day = Math.min(user.payDate.getDate(), 28);
 
-            const user = await Users.findOne({ _id: this.userId });
-            if (!user || !user.autoApplyMonthly) {
-                task.stop()
-                existingTask.delete(taskKey)
-                return;
+        const task = cron.schedule(`0 0 ${day} * *`, async () => {
+            try {
+                await this.applyMonthlyBudget(userId);
+            } catch (err) {
+                console.error("Monthly application failed:", err);
             }
+        });
 
-            const now = new Date();
-            const last = user.lastAppliedAt;
-            if (
-                last &&
-                last.getMonth() === now.getMonth() &&
-                last.getFullYear() === now.getFullYear()
-            ) {
-                return null;
-            }
-            if (user.payDate.getMonth() === user.lastAppliedAt.getMonth()) return null
-            user.remainingBudget += user.budget
-            user.netIncome += (user.income - user.budget)
-            user.lastAppliedAt = new Date()
-            const updatedUser = await user.save()
-            return {
-                income: updatedUser.netIncome,
-                netBudget: updatedUser.remainingBudget
-            }
-        })
+        existingTask.set(taskKey, task);
 
-        existingTask.set(taskKey, task)
-    }catch(err){
-        throw new ApiError(500 , err.message)
+        return task;
     }
+    async initializeMonthlyBudgets() {
+        const users = await Users.find({
+            autoApplyMonthly: true,
+            payDate: { $ne: null }
+        });
 
-}
+        for (const user of users) {
+            try {
+                await this.applyMonthlyBudget(user._id);
+
+                await this.scheduleMonthlyBudget(user._id);
+            } catch (err) {
+                console.error(
+                    `Failed to initialize user ${user._id}:`,
+                    err
+                );
+            }
+        }
+    }
 }
 
