@@ -9,7 +9,7 @@ import { accessTokenCookieOptions , refreshTokenCookieOptions } from "../../../u
 import { error } from "node:console"
 
 
-const REDIRECTION_URL =  "http://localhost:8000/api/v1/auth/google/callback"
+const REDIRECTION_URL =  process.env.REDIRECTION_URL
 const oauthClient = new OAuth2Client(
     process.env.CLIENT_ID,
     process.env.CLIENT_SECRET,
