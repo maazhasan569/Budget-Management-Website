@@ -489,10 +489,12 @@ export function ExpensesPage() {
   if (loading) return <ExpensesSkeleton />
   if (loadFailed) {
     return (
-      <div className="mx-auto max-w-7xl space-y-7">
+      <div className="mx-auto max-w-7xl space-y-7 pb-20">
         <header className="flex justify-end">
           <h1 className="sr-only">Expenses</h1>
-          <AddRecordButton label="Add expense" onClick={() => { setEditingExpense(null); setFormOpen(true) }} />
+          {expenses.length > 0 && (
+            <AddRecordButton label="Add expense" onClick={() => { setEditingExpense(null); setFormOpen(true) }} />
+          )}
         </header>
         <ExpensesError onRetry={() => setReloadKey((key) => key + 1)} />
         {formOpen && (
@@ -512,10 +514,12 @@ export function ExpensesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-7">
+    <div className="mx-auto max-w-7xl space-y-7 pb-20">
       <header className="flex justify-end">
         <h1 className="sr-only">Expenses</h1>
-        <AddRecordButton label="Add expense" onClick={() => { setEditingExpense(null); setFormOpen(true) }} />
+        {expenses.length > 0 && (
+          <AddRecordButton label="Add expense" onClick={() => { setEditingExpense(null); setFormOpen(true) }} />
+        )}
       </header>
 
       {expenses.length === 0 && !category ? (

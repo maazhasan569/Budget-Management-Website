@@ -416,10 +416,12 @@ export function GoalsPage() {
   if (loading) return <GoalsSkeleton />
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 sm:space-y-7">
+    <div className="mx-auto max-w-7xl space-y-6 pb-20 sm:space-y-7">
       <header className="flex justify-end">
         <h1 className="sr-only">Goals</h1>
-        <AddRecordButton label="Add goal" onClick={() => { setEditingGoal(null); setFormOpen(true) }} />
+        {goals.length > 0 && (
+          <AddRecordButton label="Add goal" onClick={() => { setEditingGoal(null); setFormOpen(true) }} />
+        )}
       </header>
 
       {loadError ? (

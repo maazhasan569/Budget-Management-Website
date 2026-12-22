@@ -392,10 +392,12 @@ export function LoansPage() {
   if (loading) return <LoansSkeleton />
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 sm:space-y-7">
+    <div className="mx-auto max-w-7xl space-y-6 pb-20 sm:space-y-7">
       <header className="flex justify-end">
         <h1 className="sr-only">Loans</h1>
-        <AddRecordButton label="Add loan" onClick={() => { setEditingLoan(null); setFormOpen(true) }} />
+        {loans.length > 0 && (
+          <AddRecordButton label="Add loan" onClick={() => { setEditingLoan(null); setFormOpen(true) }} />
+        )}
       </header>
 
       {loadError ? (

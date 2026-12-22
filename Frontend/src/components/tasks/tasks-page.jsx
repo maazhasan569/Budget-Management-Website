@@ -810,10 +810,12 @@ export function FinancialTasksPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-7">
+    <div className="mx-auto max-w-7xl space-y-7 pb-20">
       <header className="flex justify-end">
         <h1 className="sr-only">Financial tasks</h1>
-        <AddRecordButton label="Add financial task" onClick={() => setCreateOpen(true)} />
+        {totalTasks > 0 && (
+          <AddRecordButton label="Add financial task" onClick={() => setCreateOpen(true)} />
+        )}
       </header>
 
       {actionError && (
