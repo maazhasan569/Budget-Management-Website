@@ -1,6 +1,7 @@
 import connectDb from "./db/index.js";
 import app from "./app.js";
 import dotenv from "dotenv"
+import { ExpenseTracker } from "./service/expense.service.js";
 
 
 dotenv.config({
@@ -17,3 +18,4 @@ connectDb()
         console.log(`App runnig on port ${port}`)
     })
 })
+
